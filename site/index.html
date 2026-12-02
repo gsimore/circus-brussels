@@ -11,11 +11,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
-/* Layout: a big top over the directory. Bunting and valance on top, then this week's calendar, then map + cards side by side. */
+/* Layout: a big top over the directory. Bunting and valance on top, a sticky tab bar, then one panel at a time: week, map, places, about. */
 :root{
   --bg:#fff8ea; --surface:#ffffff; --ink:#241a2f; --muted:#6a5e72; --line:#ecdcbf;
   --accent:#df2f2a; --aerial:#df2f2a; --ground:#1d7688; --pole:#7a50b0; --open:#8a6700;
-  --yellow:#fdda24; --on-yellow:#241a2f; --flag-black:#241a2f; --canvas:#fffdf7;
+  --yellow:#fdda24; --on-yellow:#241a2f; --on-accent:#ffffff; --flag-black:#241a2f; --canvas:#fffdf7;
   --display:"Fredoka","Baloo 2","Trebuchet MS",system-ui,sans-serif;
   --body:"Atkinson Hyperlegible",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
@@ -24,11 +24,11 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#1a1424; --surface:#251d31; --ink:#fbf3e4; --muted:#b8adc2; --line:#3e3350;
   --accent:#ff5d52; --aerial:#ff5d52; --ground:#5cc2d3; --pole:#c4a3f2; --open:#ffd34d;
-  --yellow:#fdda24; --on-yellow:#241a2f; --flag-black:#0b0810; --canvas:#2e2440; color-scheme:dark }}
+  --yellow:#fdda24; --on-yellow:#241a2f; --on-accent:#1a1424; --flag-black:#0b0810; --canvas:#2e2440; color-scheme:dark }}
 :root[data-theme="dark"]{
   --bg:#1a1424; --surface:#251d31; --ink:#fbf3e4; --muted:#b8adc2; --line:#3e3350;
   --accent:#ff5d52; --aerial:#ff5d52; --ground:#5cc2d3; --pole:#c4a3f2; --open:#ffd34d;
-  --yellow:#fdda24; --on-yellow:#241a2f; --flag-black:#0b0810; --canvas:#2e2440; color-scheme:dark }
+  --yellow:#fdda24; --on-yellow:#241a2f; --on-accent:#1a1424; --flag-black:#0b0810; --canvas:#2e2440; color-scheme:dark }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
@@ -39,17 +39,19 @@ h1 em{font-style:normal;color:var(--accent)}
 .lede{margin:6px 0 0;color:var(--muted);max-width:60ch}
 .stamp{font:600 12px/1.5 var(--mono);color:var(--muted);text-align:right}
 h2{font:600 1.6rem/1 var(--display);margin:0 0 10px}
-.filters{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-block:14px}
+.filters{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-block:12px 4px}
 .fgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .flabel{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:2px}
 .chip{font:inherit;font-size:13px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--yellow);color:var(--on-yellow);border-color:var(--on-yellow);font-weight:700}
 .chip:focus-visible,.vcard:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
-@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-.mapbox{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:8px;position:sticky;top:12px}
-@media (max-width:860px){.mapbox{position:static}}
-#map{height:min(70vh,560px);border-radius:4px;background:var(--bg)}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+.mapbox{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:8px}
+.mapside{display:grid;gap:10px;min-width:0}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{font:inherit;font-size:13px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 11px 4px 8px;cursor:pointer}
+#map{height:min(70vh,620px);border-radius:4px;background:var(--bg)}
 @media (max-width:860px){#map{height:360px}}
 .leaflet-container{font:13px/1.4 var(--body)}
 .leaflet-popup-content{margin:10px 12px}
@@ -57,7 +59,7 @@ h2{font:600 1.6rem/1 var(--display);margin:0 0 10px}
 .pop button{margin-top:6px;font:inherit;font-size:13px;background:none;border:0;padding:0;color:#df2f2a;text-decoration:underline;cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin:6px 2px 0}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:5px}
-.list{display:flex;flex-direction:column;gap:12px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px;align-items:start}
 .vcard{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px;min-width:0}
 .vcard.sel{border-color:var(--ink);box-shadow:5px 5px 0 var(--accent)}
 .vhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -80,7 +82,7 @@ dl.facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
 a{color:var(--accent)}
 .empty{color:var(--muted);padding:20px;border:2px dashed var(--line);border-radius:14px}
 section.live{margin-top:36px}
-#live{margin:4px 0 32px}
+#live{margin:0}
 .agenda{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 @media (min-width:1100px){.agenda{grid-template-columns:repeat(7,minmax(0,1fr))}}
 .aday{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px;min-width:0;display:flex;flex-direction:column;gap:6px}
@@ -99,7 +101,7 @@ section.live{margin-top:36px}
 .ics button{font:inherit;font-size:13px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:2px 9px;cursor:pointer}
 .aitem.dim{opacity:.25}
 .note{font-size:13px;color:var(--muted);margin:8px 2px 0}
-section.about{margin-top:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;border-top:4px dotted var(--accent);padding-top:16px}
+section.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
 section.about p{margin:0 0 8px;max-width:65ch}
 section.about h3{font:600 1.2rem var(--display);margin:0 0 6px}
 @media (prefers-reduced-motion:no-preference){.vcard,.aitem{transition:opacity .2s,border-color .2s}}
@@ -116,6 +118,20 @@ section.about h3{font:600 1.2rem var(--display);margin:0 0 6px}
 h1 em{display:inline-block;transform:rotate(-4deg);transform-origin:left bottom}
 .valance{height:16px;margin-top:-2px;background:radial-gradient(circle at 12px 0,var(--accent) 11px,transparent 11.5px) 0 0/24px 16px repeat-x}
 @media (max-width:560px){.brand{flex-direction:column;align-items:flex-start;gap:6px}.tent{width:56px}.stamp{text-align:left}}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding-block:12px 10px;margin-top:6px;border-bottom:2px solid var(--line);scrollbar-width:none}
+.tabs a{flex:none;font:600 1.05rem/1 var(--display);color:var(--ink);text-decoration:none;padding:9px 16px;border-radius:999px;border:2px solid transparent}
+.tabs a:hover{border-color:var(--line)}
+@media (max-width:560px){.tabs{gap:2px}.tabs a{font-size:.95rem;padding:8px 11px}}
+.tabs a[aria-current="page"]{background:var(--accent);color:var(--on-accent)}
+.filterbox{margin-top:12px}
+.filterbox summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;font-weight:700;border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 14px;list-style:none}
+.filterbox summary::-webkit-details-marker{display:none}
+.filterbox summary::before{content:"+";font:700 15px/1 var(--mono);color:var(--accent)}
+.filterbox[open] summary::before{content:"\2212"}
+#fcount{color:var(--accent)}
+.chip.clear{border-style:dashed;color:var(--muted)}
+.panel{padding-top:20px}
 h2::after{content:"";display:inline-block;width:.42em;height:.42em;margin-left:.3em;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 2px var(--accent);vertical-align:.18em}
 </style>
 </head>
@@ -141,58 +157,75 @@ h2::after{content:"";display:inline-block;width:.42em;height:.42em;margin-left:.
   </header>
   <div class="valance" aria-hidden="true"></div>
 
-  <div class="filters" role="group" aria-label="Filters">
-    <div class="fgroup"><span class="flabel">Show</span>
-      <button class="chip" id="f-aerial" aria-pressed="false">Aerial only</button>
-    </div>
-    <div class="fgroup" id="f-disc"><span class="flabel">Discipline</span></div>
-    <div class="fgroup" id="f-aud"><span class="flabel">Who it's for</span></div>
-  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#week" data-tab="week">This week</a>
+    <a href="#where" data-tab="where">Map</a>
+    <a href="#places" data-tab="places">Places</a>
+    <a href="#about" data-tab="about">About</a>
+  </nav>
 
-  <section class="live" id="live">
-    <div class="weekhead">
-      <h2>This week</h2>
-      <div class="ics"><span>Subscribe in your calendar app:</span><code id="icsurl">calendar.ics</code><button id="icscopy" type="button">Copy link</button></div>
-    </div>
-    <div class="agenda" id="agenda"></div>
-    <p class="note" id="livenote"></p>
-  </section>
-
-  <div class="grid">
-    <div class="mapbox">
-      <div id="map" role="region" aria-label="Map of training spaces"></div>
-      <div class="legend">
-        <span><span class="dot" style="background:var(--aerial)"></span>Aerial rigging</span>
-        <span><span class="dot" style="background:var(--pole)"></span>Chinese pole, no aerial</span>
-        <span><span class="dot" style="background:var(--ground)"></span>Floor only</span>
+  <details class="filterbox" id="filterbox">
+    <summary>Filters <span id="fcount"></span></summary>
+    <div class="filters" role="group" aria-label="Filters">
+      <div class="fgroup"><span class="flabel">Show</span>
+        <button class="chip" id="f-aerial" aria-pressed="false">Aerial only</button>
       </div>
+      <div class="fgroup" id="f-disc"><span class="flabel">Discipline</span></div>
+      <div class="fgroup" id="f-aud"><span class="flabel">Who it's for</span></div>
+      <button class="chip clear" id="f-clear" type="button">Clear filters</button>
     </div>
-    <div>
-      <h2>Directory</h2>
-      <div class="list" id="list"></div>
+  </details>
+
+  <div class="panel" data-panel="week">
+    <section class="live" id="live">
+      <div class="weekhead">
+        <h2>This week</h2>
+        <div class="ics"><span>Subscribe in your calendar app:</span><code id="icsurl">calendar.ics</code><button id="icscopy" type="button">Copy link</button></div>
+      </div>
+      <div class="agenda" id="agenda"></div>
+      <p class="note" id="livenote"></p>
+    </section>
+    <section class="live" id="workshops">
+      <div class="weekhead">
+        <h2>Workshops &amp; masterclasses</h2>
+        <p class="note">For working artists. Recreational courses and holiday camps aren't listed.</p>
+      </div>
+      <div class="wlist" id="wlist"></div>
+    </section>
+  </div>
+
+  <div class="panel" data-panel="where" hidden>
+    <div class="mapgrid">
+      <div class="mapbox">
+        <div id="map" role="region" aria-label="Map of training spaces"></div>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--aerial)"></span>Aerial rigging</span>
+          <span><span class="dot" style="background:var(--pole)"></span>Chinese pole, no aerial</span>
+          <span><span class="dot" style="background:var(--ground)"></span>Floor only</span>
+        </div>
+      </div>
+      <aside class="mapside" id="mapside" aria-live="polite"></aside>
     </div>
   </div>
 
-  <section class="live" id="workshops">
-    <div class="weekhead">
-      <h2>Workshops &amp; masterclasses</h2>
-      <p class="note">For working artists. Recreational courses and holiday camps aren't listed.</p>
-    </div>
-    <div class="wlist" id="wlist"></div>
-  </section>
+  <div class="panel" data-panel="places" hidden>
+    <div class="list" id="list"></div>
+  </div>
 
-  <section class="about">
-    <div>
-      <h3>How current is this?</h3>
-      <p>This directory lists artist training only: open trainings, practice slots and professional meet-ups. Recreational classes are left out on purpose, and a class appears only when it serves working artists.</p>
-      <p>A robot visits every venue's training page each morning and notes what changed. A person then updates the listing, so a slot here is the season plan as published, not a live booking. A card says when its venue's page changed recently.</p>
-      <p class="note" id="robot"></p>
-    </div>
-    <div>
-      <h3>Know a space we missed?</h3>
-      <p>Brussels is short on good training space for professional artists, and jams, open trainings and studios with a free rigging point are the hardest to find. <a href="https://github.com/gsimore/circus-brussels/issues/new">Open an issue</a> with the name, address and when it runs, and it goes on the map.</p>
-    </div>
-  </section>
+  <div class="panel" data-panel="about" hidden>
+    <section class="about">
+      <div>
+        <h3>How current is this?</h3>
+        <p>This directory lists artist training only: open trainings, practice slots and professional meet-ups. Recreational classes are left out on purpose, and a class appears only when it serves working artists.</p>
+        <p>A robot visits every venue's training page each morning and notes what changed. A person then updates the listing, so a slot here is the season plan as published, not a live booking. A card says when its venue's page changed recently.</p>
+        <p class="note" id="robot"></p>
+      </div>
+      <div>
+        <h3>Know a space we missed?</h3>
+        <p>Brussels is short on good training space for professional artists, and jams, open trainings and studios with a free rigging point are the hardest to find. <a href="https://github.com/gsimore/circus-brussels/issues/new">Open an issue</a> with the name, address and when it runs, and it goes on the map.</p>
+      </div>
+    </section>
+  </div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -230,9 +263,8 @@ function drawMarkers(){
   for(const v of VENUES){
     const m=L.circleMarker([v.lat,v.lon],{radius:9,weight:2.5,color:cssVar("--surface"),fillColor:cssVar("--"+category(v)),fillOpacity:1})
       .bindTooltip(v.short,{direction:"top",offset:[0,-8]})
-      .bindPopup(`<div class="pop"><b>${esc(v.name)}</b>${esc(v.address)}<br><button type="button" data-id="${v.id}">Show details</button></div>`)
       .addTo(map);
-    m.on("popupopen",e=>{e.popup.getElement().querySelector("button").onclick=()=>select(v.id,true);});
+    m.on("click",()=>select(v.id,"map"));
     markers[v.id]=m;
   }
   styleMarkers();
@@ -250,6 +282,7 @@ function chips(){
   mk(document.getElementById("f-aud"),AUD,state.aud,usedA);
   const a=document.getElementById("f-aerial");a.setAttribute("aria-pressed",state.aerial);
   a.onclick=()=>{state.aerial=!state.aerial;a.setAttribute("aria-pressed",state.aerial);save();render();};
+  document.getElementById("f-clear").onclick=()=>{state.aerial=false;state.disc.clear();state.aud.clear();document.querySelectorAll(".filters .chip").forEach(b=>b.setAttribute("aria-pressed","false"));save();render();};
 }
 function watchLine(v){
   if(!STATUS) return "";
@@ -280,14 +313,37 @@ function card(v){
 function render(){
   const shown=VENUES.filter(matches);
   document.getElementById("list").innerHTML=shown.length?shown.map(card).join(""):'<div class="empty">No space matches these filters. Clear one to see more.</div>';
-  document.querySelectorAll(".vname").forEach(n=>n.onclick=()=>select(n.dataset.id,false));
-  styleMarkers(); agenda(); workshops();
+  document.querySelectorAll("#list .vname").forEach(n=>n.onclick=()=>select(n.dataset.id,"toggle"));
+  styleMarkers(); agenda(); workshops(); mapside();
+  const n=(state.aerial?1:0)+state.disc.size+state.aud.size; document.getElementById("fcount").textContent=n?`· ${n} on`:"";
 }
-function select(id,scroll){
-  state.sel=state.sel===id&&!scroll?null:id; render();
-  const v=VENUES.find(x=>x.id===id); if(v&&state.sel) map.panTo([v.lat,v.lon]);
-  if(scroll){const c=document.getElementById("v-"+id);if(c){c.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});c.focus({preventScroll:true});}}
+/* mode: "toggle" (a card's name), "map" (a pin: show it beside the map), "go" (open its card under Places). */
+function select(id,mode){
+  state.sel=mode==="toggle"&&state.sel===id?null:id; render();
+  const v=VENUES.find(x=>x.id===id); if(v&&state.sel&&map) map.panTo([v.lat,v.lon]);
+  if(mode==="go"){
+    show("places"); if(location.hash!=="#places") history.pushState(null,"","#places");
+    const c=document.getElementById("v-"+id);
+    if(c){c.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});c.focus({preventScroll:true});}
+  }
 }
+function mapside(){
+  const v=VENUES.find(x=>x.id===state.sel), el=document.getElementById("mapside");
+  const pick=`<div class="pick">${VENUES.filter(matches).map(x=>`<button type="button" data-id="${x.id}"><span class="dot" style="background:var(--${category(x)})"></span>${esc(x.short)}</button>`).join("")}</div>`;
+  el.innerHTML=v?card(v).replace(` id="v-${v.id}"`,"").replace('class="vcard sel"','class="vcard"')+pick:`<p class="note">Tap a pin, or pick a space:</p>${pick}`;
+  el.querySelectorAll(".pick button").forEach(b=>b.onclick=()=>select(b.dataset.id,"map"));
+  el.querySelectorAll(".vname").forEach(n=>n.onclick=()=>select(n.dataset.id,"go"));
+}
+const TABS=["week","where","places","about"];
+function show(tab){
+  if(!TABS.includes(tab)) tab="week";
+  document.querySelectorAll("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==tab);
+  document.querySelectorAll(".tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.tab===tab?"page":"false"));
+  document.getElementById("filterbox").hidden=tab==="about";
+  const bar=document.querySelector(".tabs"); if(scrollY>bar.offsetTop) scrollTo({top:bar.offsetTop});
+  if(tab==="where"&&map){map.invalidateSize(); if(!state.fitted){map.fitBounds(L.latLngBounds(VENUES.map(v=>[v.lat,v.lon])).pad(0.12));state.fitted=true;}}
+}
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
 
 /*
  * The one calendar: the next seven days, from the live calendars kept by the venues themselves
@@ -328,7 +384,7 @@ function agenda(){
   const el=document.getElementById("agenda");
   el.innerHTML=[...days.entries()].map(([k,d])=>`<div class="aday${k===today?" today":""}"><h3>${k===today?"Today":d.date.toLocaleDateString("en-GB",{...BXL,weekday:"short",day:"numeric",month:"short"})}</h3>${
     d.items.sort((a,b)=>a.sort.localeCompare(b.sort)).map(i=>`<div class="aitem${i.cls==="off"?" off":""}${matches(i.v)?"":" dim"}" style="--c:var(--${category(i.v)})" data-id="${i.v.id}" tabindex="0" role="button" title="${esc(i.title)}"><span class="t">${i.t}</span><span><span class="vn">${esc(i.v.short)}</span> · <span class="k ${i.cls}">${esc(i.label)}</span></span>${i.where?`<span class="w">${esc(i.where)}</span>`:""}</div>`).join("")||'<div class="none">Nothing listed</div>'}</div>`).join("");
-  el.querySelectorAll(".aitem").forEach(n=>{n.onclick=()=>select(n.dataset.id,true);n.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(n.dataset.id,true);}};});
+  el.querySelectorAll(".aitem").forEach(n=>{n.onclick=()=>select(n.dataset.id,"go");n.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(n.dataset.id,"go");}};});
   const none=VENUES.filter(v=>!(v.sessions||[]).length&&!liveIds.has(v.id)).map(v=>v.short);
   const cals=Object.entries(LIVE?.venues||{}).map(([id,c])=>`<a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(c.name)}</a>${c.ok?"":" (unreachable at last refresh)"}`).join(", ");
   document.getElementById("livenote").innerHTML=(cals?`From the venues' own calendars: ${cals}, updated ${new Date(LIVE.generatedAt).toLocaleString("en-GB",{...BXL,dateStyle:"medium",timeStyle:"short"})}. `:"")+"Other venues' weekly sessions come from their listings, so holidays and closures may not show."+(none.length?` ${esc(none.join(", "))}: booking only, no fixed hours.`:"")+" Click a session to find the space on the map.";
@@ -353,7 +409,7 @@ async function boot(){
   const ics=new URL("calendar.ics",location.href).href;
   document.getElementById("icsurl").textContent=ics;
   document.getElementById("icscopy").onclick=async e=>{try{await navigator.clipboard.writeText(ics);e.target.textContent="Copied";}catch(err){getSelection().selectAllChildren(document.getElementById("icsurl"));}};
-  chips(); initMap(); render();
+  chips(); initMap(); render(); show(location.hash.slice(1));
 }
 boot().catch(err=>{document.getElementById("list").innerHTML='<div class="empty">The listings could not load. Reload the page to try again.</div>';console.error(err);});
 </script>
