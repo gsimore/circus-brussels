@@ -105,10 +105,10 @@
       "name": "Trapèze ASBL – Bethléem",
       "short": "Trapèze ASBL",
       "url": "https://teamup.com/ksg84at7t3pzxd5tzc",
-      "address": "Gym and préau of the school on Place de Bethléem, 1060 Saint-Gilles. Also the Petit Hall, Rue de Russie 41.",
-      "place": "Gym and préau, school on Place de Bethléem, Saint-Gilles",
-      "lat": 50.8304,
-      "lon": 4.3382,
+      "address": "Gym and préau: Rue Théodore Verhaegen 158, 1060 Bruxelles. Also the Petit Hall: Rue de Russie 41, 1060 Bruxelles.",
+      "place": "Gym and préau, Rue Théodore Verhaegen 158, 1060 Bruxelles",
+      "lat": 50.83035,
+      "lon": 4.33678,
       "audience": "pro",
       "who": "Professional artists only, registered for the full year. The Wednesday flying-trapeze session is for experienced flyers who can do at least 3 figures without safety lines.",
       "disciplines": [
@@ -135,23 +135,23 @@
         "places": [
           {
             "match": "gym + preau",
-            "where": "Gym and préau, school on Place de Bethléem, Saint-Gilles"
+            "where": "Gym and préau, Rue Théodore Verhaegen 158, 1060 Bruxelles"
           },
           {
             "match": "russie",
-            "where": "Petit Hall, Rue de Russie 41, Saint-Gilles"
+            "where": "Petit Hall, Rue de Russie 41, 1060 Bruxelles"
           },
           {
             "match": "gym",
-            "where": "Gym, school on Place de Bethléem, Saint-Gilles"
+            "where": "Gym, Rue Théodore Verhaegen 158, 1060 Bruxelles"
           },
           {
             "match": "preau",
-            "where": "Préau (covered courtyard), school on Place de Bethléem, Saint-Gilles"
+            "where": "Préau (covered courtyard), Rue Théodore Verhaegen 158, 1060 Bruxelles"
           },
           {
             "match": "courtyard",
-            "where": "Préau (covered courtyard), school on Place de Bethléem, Saint-Gilles"
+            "where": "Préau (covered courtyard), Rue Théodore Verhaegen 158, 1060 Bruxelles"
           }
         ]
       },
