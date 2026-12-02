@@ -224,11 +224,27 @@
       "langs": "French",
       "price": "€7 per session, €55 for 10, €250 per year (20% off for ECBRU students and alumni)",
       "contact": "info@ecbru.be · +32 2 640 15 71",
-      "notes": "Monday and Wednesday hours aren't published; ask the office. Announcements go to their WhatsApp group (QR code on the page).",
+      "notes": "Announcements go to their WhatsApp group (QR code on the page).",
       "checked": "2026-12-02",
       "sourceUrl": "https://www.ecbru.be/entrainements-libres/",
       "status": "ok",
       "sessions": [
+        {
+          "day": 0,
+          "start": "09:30",
+          "end": "11:30",
+          "label": "Morning open training 15+",
+          "disc": "silks",
+          "kind": "open"
+        },
+        {
+          "day": 2,
+          "start": "09:30",
+          "end": "11:30",
+          "label": "Morning open training 15+",
+          "disc": "silks",
+          "kind": "open"
+        },
         {
           "day": 4,
           "start": "17:00",
