@@ -85,3 +85,16 @@ test('findDates reads French and Dutch dates and guesses a missing year forward'
   assert.deepEqual(findDates('op 14 januari en 1er mars', today), ['2027-01-14', '2027-03-01']);
   assert.deepEqual(findDates('le 12 mardi, 5 fév.', today), ['2027-02-05']);
 });
+
+test('search-engine copy escapes venue text and lists every space', async () => {
+  const { placesHtml, structuredData } = await import('../lib/seo.js');
+  const venues = [{ name: 'A <b> & "C"', address: 'Rue X 1, 1060 Bruxelles', audience: 'pro', disciplines: ['silks'], access: '</script>', who: 'Pros', lat: 50.8, lon: 4.3, url: 'https://example.org' }];
+  const html = placesHtml(venues);
+  assert.ok(html.includes('A &lt;b&gt; &amp; &quot;C&quot;'));
+  assert.ok(!html.includes('</script>'));
+  const ld = structuredData(venues, 'https://example.org/');
+  assert.ok(!ld.includes('</script>'));
+  const item = JSON.parse(ld)['@graph'][1].itemListElement[0].item;
+  assert.equal(item.address.postalCode, '1060');
+  assert.equal(item['@type'], 'SportsActivityLocation');
+});

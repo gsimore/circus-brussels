@@ -70,10 +70,23 @@ node scrape.js           # fetch every page; writes snapshots/, out/report.md, .
 node scrape.js --only ecbru-silks
 node live.js             # writes ../site/data/live.json from venues' own calendars
 node build-ics.js        # writes ../site/calendar.ics
+node build-seo.js        # fills index.html's search-engine placeholders (the workflow does this before publishing; don't commit the result)
 cd ../site && python3 -m http.server 8000
 ```
 
 Node 20 or later. Behind an HTTPS proxy, run Node 22.21+ with `NODE_USE_ENV_PROXY=1`.
+
+## Search engines
+
+The page names its subject in English, French and Dutch (title, description, and a short
+paragraph in each language under About), and carries share-preview tags with `site/og.png`.
+Before publishing, `scraper/build-seo.js` writes every space into the page as plain HTML and as
+schema.org data, so a search engine reads them without running the page's script.
+`site/robots.txt` and `site/sitemap.xml` point crawlers at the one page.
+
+To be found sooner, add the site in Google Search Console and Bing Webmaster Tools and submit
+`https://gsimore.github.io/circus-brussels/sitemap.xml`; links from venues' and circus groups'
+own sites help most.
 
 ## Setup on GitHub
 

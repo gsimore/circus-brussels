@@ -64,6 +64,11 @@ jobs:
       - run: node build-ics.js
         working-directory: scraper
 
+      - run: node build-seo.js  # writes the spaces into index.html for search engines
+        working-directory: scraper
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url && format('{0}/', steps.pages.outputs.base_url) || '' }}
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

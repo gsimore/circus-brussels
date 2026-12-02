@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gsimore.github.io/circus-brussels/sitemap.xml
