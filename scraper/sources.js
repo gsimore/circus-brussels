@@ -15,4 +15,10 @@ export const SOURCES = [
   { id: 'atelier-autonomous', venue: 'atelier-du-trapeze', url: 'https://atelier-trapeze.be/cours/' },
 
   { id: 'zonder-handen-open', venue: 'zonder-handen', url: 'https://circuszonderhanden.be/onze-lessen/trainen-in-groep/' },
+
+  /*
+   * Workshops and masterclasses for working artists, at venues that otherwise only teach
+   * recreational classes. Dates found here go into `workshops` in venues.json after review.
+   */
+  { id: 'initiation-silks-masterclass', venue: 'workshops', url: 'https://www.initiation-cirque.be/stages/masterclass-tissu-aerien-bruxelles-ixelles' },
 ];

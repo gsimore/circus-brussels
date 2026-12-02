@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SOURCES } from './sources.js';
 import { fetchPage, extractText } from './lib/extract.js';
-import { findSlots } from './lib/slots.js';
+import { findSlots, findDates } from './lib/slots.js';
 import { diffLines, formatDiff } from './lib/diff.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -84,12 +84,14 @@ function buildReport() {
   const parts = [
     `Robot run of ${runAt.slice(0, 16).replace('T', ' ')} UTC: ${changed.length} page(s) changed, ${failed.length} unreachable, ${results.length} checked.`,
     '',
-    'Merging this pull request marks these pages as reviewed. Before merging, update `site/data/venues.json` on this branch for anything that changed for adults (times, prices, registration status), and its `checked` dates.',
+    'Merging this pull request marks these pages as reviewed. Before merging, update `site/data/venues.json` on this branch for anything that changed for artist training (times, prices, access, new workshops or masterclasses), and its `checked` dates.',
   ];
   for (const r of changed) {
     const venue = venues.find((v) => v.id === r.src.venue);
-    parts.push('', `## ${venue?.name ?? r.src.venue}: ${r.src.id}`, r.src.url, '', '```diff', formatDiff(diffLines(r.before, r.text)), '```');
-    parts.push(...slotComparison(r, venue));
+    const heading = r.src.venue === 'workshops' ? 'Workshops & masterclasses' : venue?.name ?? r.src.venue;
+    parts.push('', `## ${heading}: ${r.src.id}`, r.src.url, '', '```diff', formatDiff(diffLines(r.before, r.text)), '```');
+    if (r.src.venue === 'workshops') parts.push(...dateHints(r));
+    else parts.push(...slotComparison(r, venue));
   }
   if (baselines.length) {
     parts.push('', '## New pages being watched', ...baselines.map((r) => `- ${r.src.id}: ${r.src.url}`));
@@ -114,6 +116,16 @@ function slotComparison(r, venue) {
     lines.push(...missing.map((s) => `- **${fmt(s)}**: "${s.line}"`));
   }
   return lines;
+}
+
+/* Upcoming dates on a workshop page; a new one usually means a workshop was announced. */
+function dateHints(r) {
+  const today = new Date().toISOString().slice(0, 10);
+  const before = new Set(findDates(r.before ?? ''));
+  const upcoming = findDates(r.text).filter((d) => d >= today);
+  if (!upcoming.length) return ['', '_No upcoming dates recognised on this page._'];
+  return ['', `Upcoming dates on the page: ${upcoming.map((d) => (before.has(d) ? d : `**${d} (new)**`)).join(', ')}.`,
+    'If a workshop or masterclass for artists was announced, add it to `workshops` in `site/data/venues.json`.'];
 }
 
 async function loadPreviousStatus() {

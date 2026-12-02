@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findSlots } from '../lib/slots.js';
+import { findSlots, findDates } from '../lib/slots.js';
 import { diffLines, formatDiff } from '../lib/diff.js';
 import { extractText } from '../lib/extract.js';
 
@@ -77,4 +77,11 @@ test('expandCalendar applies recurrence, excluded dates, edits and Brussels time
     '2026-12-28T17:00:00.000Z false',
   ]);
   assert.equal(got[0].category, 'You can train');
+});
+
+test('findDates reads French and Dutch dates and guesses a missing year forward', () => {
+  const today = new Date('2026-12-02T00:00:00Z');
+  assert.deepEqual(findDates('Du lundi 22 au 26 février 2027 · 3 nov', today), ['2026-11-03', '2027-02-26']);
+  assert.deepEqual(findDates('op 14 januari en 1er mars', today), ['2027-01-14', '2027-03-01']);
+  assert.deepEqual(findDates('le 12 mardi, 5 fév.', today), ['2027-02-05']);
 });

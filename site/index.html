@@ -14,7 +14,7 @@
 /* Layout: rigging-plan sheet. Filter bar on top, map + directory side by side, week grid below. */
 :root{
   --bg:#f3f2ee; --surface:#ffffff; --ink:#1b1f2a; --muted:#5d6271; --line:#d9d7cf;
-  --accent:#c2361f; --aerial:#c2361f; --ground:#2b6f8f; --open:#8a6d12;
+  --accent:#c2361f; --aerial:#c2361f; --ground:#2b6f8f; --pole:#6b4c9a; --open:#8a6d12;
   --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
   --body:"Atkinson Hyperlegible",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
@@ -22,7 +22,7 @@
 }
 @media (prefers-color-scheme: dark){:root{
   --bg:#14161c; --surface:#1c1f27; --ink:#ecebe6; --muted:#a2a6b3; --line:#30343f;
-  --accent:#ff6a4d; --aerial:#ff6a4d; --ground:#6fb6d6; --open:#d8bc5c; color-scheme:dark }}
+  --accent:#ff6a4d; --aerial:#ff6a4d; --ground:#6fb6d6; --pole:#b89be3; --open:#d8bc5c; color-scheme:dark }}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
@@ -58,7 +58,12 @@ h2{font:800 1.6rem/1 var(--display);text-transform:uppercase;letter-spacing:.03e
 .vname{font:800 1.35rem/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em;margin:0;cursor:pointer}
 .badges{display:flex;gap:6px;flex-wrap:wrap}
 .badge{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:3px;border:1px solid currentColor}
-.b-aerial{color:var(--aerial)} .b-ground{color:var(--ground)} .b-check{color:var(--open)}
+.b-aerial{color:var(--aerial)} .b-ground{color:var(--ground)} .b-pole{color:var(--pole)} .b-check{color:var(--open)}
+.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.wcard{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:4px;min-width:0}
+.wcard .when{font:600 12px var(--mono);color:var(--accent)}
+.wcard h3{font:800 1.15rem/1.1 var(--display);text-transform:uppercase;margin:0}
+.wcard p{margin:0;font-size:14px}
 .addr{color:var(--muted);font-size:14px}
 dl.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 14px;margin:0;font-size:14px}
 dl.facts dt{font:600 11px/1.9 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
@@ -126,7 +131,8 @@ section.about h3{font:800 1.2rem var(--display);text-transform:uppercase;letter-
       <div id="map" role="region" aria-label="Map of training spaces"></div>
       <div class="legend">
         <span><span class="dot" style="background:var(--aerial)"></span>Aerial rigging</span>
-        <span><span class="dot" style="background:var(--ground)"></span>Ground disciplines only</span>
+        <span><span class="dot" style="background:var(--pole)"></span>Chinese pole, no aerial</span>
+        <span><span class="dot" style="background:var(--ground)"></span>Floor only</span>
       </div>
     </div>
     <div>
@@ -141,6 +147,14 @@ section.about h3{font:800 1.2rem var(--display);text-transform:uppercase;letter-
       <p class="note" id="livenote"></p>
     </div>
     <div class="agenda" id="agenda"></div>
+  </section>
+
+  <section class="live" id="workshops">
+    <div class="weekhead">
+      <h2>Workshops &amp; masterclasses</h2>
+      <p class="note">For working artists. Recreational courses and holiday camps aren't listed.</p>
+    </div>
+    <div class="wlist" id="wlist"></div>
   </section>
 
   <section class="week">
@@ -172,11 +186,14 @@ const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const DISC={trapeze:"Flying trapeze",static:"Static trapeze",silks:"Silks",hoop:"Hoop",rope:"Rope",straps:"Straps",chinesepole:"Chinese pole",acro:"Acro",handstand:"Handstands",juggling:"Juggling",balance:"Balance / Cyr wheel",pole:"Pole dance"};
 const AUD={pro:"Professional artists",experienced:"Experienced, autonomous",open:"Open to all levels"};
 const AERIAL=new Set(["trapeze","static","silks","hoop","rope","straps"]);
-let VENUES=[], STATUS=null, LIVE=null, map, markers={};
+let VENUES=[], WORKSHOPS=[], STATUS=null, LIVE=null, map, markers={};
 const state={aerial:false,disc:new Set(),aud:new Set(),sel:null};
 try{const s=JSON.parse(localStorage.getItem("cbx-filters2")||"null");if(s){state.aerial=!!s.aerial;state.disc=new Set(s.disc||[]);state.aud=new Set(s.aud||[]);}}catch(e){}
 const save=()=>{try{localStorage.setItem("cbx-filters2",JSON.stringify({aerial:state.aerial,disc:[...state.disc],aud:[...state.aud]}))}catch(e){}};
 const isAerial=v=>v.disciplines.some(d=>AERIAL.has(d));
+/* Chinese pole is its own category: not aerial rigging, not floor. */
+const category=v=>isAerial(v)?"aerial":v.disciplines.includes("chinesepole")?"pole":"ground";
+const discColor=d=>AERIAL.has(d)?"var(--aerial)":d==="chinesepole"?"var(--pole)":"var(--ground)";
 const matches=v=>!(state.aerial&&!isAerial(v))&&!(state.disc.size&&!v.disciplines.some(d=>state.disc.has(d)))&&!(state.aud.size&&!state.aud.has(v.audience));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtDate=iso=>iso?new Date(iso).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
@@ -196,7 +213,7 @@ function initMap(){
 function drawMarkers(){
   Object.values(markers).forEach(m=>map.removeLayer(m)); markers={};
   for(const v of VENUES){
-    const m=L.circleMarker([v.lat,v.lon],{radius:9,weight:2.5,color:cssVar("--surface"),fillColor:cssVar(isAerial(v)?"--aerial":"--ground"),fillOpacity:1})
+    const m=L.circleMarker([v.lat,v.lon],{radius:9,weight:2.5,color:cssVar("--surface"),fillColor:cssVar("--"+category(v)),fillOpacity:1})
       .bindTooltip(v.short,{direction:"top",offset:[0,-8]})
       .bindPopup(`<div class="pop"><b>${esc(v.name)}</b>${esc(v.address)}<br><button type="button" data-id="${v.id}">Show details</button></div>`)
       .addTo(map);
@@ -237,7 +254,7 @@ function card(v){
     ["Checked",`${fmtDate(v.checked)}${v.sourceUrl?` · <a href="${esc(v.sourceUrl)}" target="_blank" rel="noopener">source</a>`:""}`]].filter(Boolean);
   return `<article class="vcard${state.sel===v.id?" sel":""}" id="v-${v.id}" tabindex="-1">
     <div class="vhead"><h3 class="vname" data-id="${v.id}">${esc(v.name)}</h3>
-      <div class="badges">${isAerial(v)?'<span class="badge b-aerial">Aerial</span>':'<span class="badge b-ground">No aerial</span>'}${v.status==="check"?'<span class="badge b-check">Unconfirmed</span>':""}</div></div>
+      <div class="badges">${{aerial:'<span class="badge b-aerial">Aerial</span>',pole:'<span class="badge b-pole">Chinese pole · no aerial</span>',ground:'<span class="badge b-ground">No aerial</span>'}[category(v)]}${v.status==="check"?'<span class="badge b-check">Unconfirmed</span>':""}</div></div>
     <div class="addr">${esc(v.address)}</div>
     <dl class="facts">${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl>
     ${watchLine(v)}
@@ -250,19 +267,19 @@ function week(){
   for(let d=0;d<7;d++){
     const slots=VENUES.flatMap(v=>(v.sessions||[]).filter(s=>s.day===d).map(s=>({...s,v}))).sort((a,b)=>a.start.localeCompare(b.start));
     h+=`<div class="day"><div class="dayname${d===today?" today":""}">${DAYS[d]}</div><div class="slots">${slots.map(s=>{
-      const c=AERIAL.has(s.disc)?"var(--aerial)":"var(--ground)";
+      const c=discColor(s.disc);
       return `<div class="slot${matches(s.v)?"":" dim"}" style="--c:${c}" data-id="${s.v.id}" tabindex="0" role="button"><div class="t">${s.start}–${s.end}</div><div class="v">${esc(s.v.short)}</div><div class="what">${esc(s.label)}</div></div>`}).join("")}</div></div>`;
   }
   el.innerHTML=h;
   el.querySelectorAll(".slot").forEach(s=>{s.onclick=()=>select(s.dataset.id,true);s.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(s.dataset.id,true);}};});
   const none=VENUES.filter(v=>!(v.sessions||[]).length).map(v=>v.short);
-  document.getElementById("weeknote").innerHTML=`Red: aerial rigs available. Blue: floor, acro and object work.${none.length?` ${esc(none.join(", "))}: booking only, no fixed hours.`:""}`;
+  document.getElementById("weeknote").innerHTML=`Red: aerial rigs. Purple: Chinese pole. Blue: floor, acro and object work.${none.length?` ${esc(none.join(", "))}: booking only, no fixed hours.`:""}`;
 }
 function render(){
   const shown=VENUES.filter(matches);
   document.getElementById("list").innerHTML=shown.length?shown.map(card).join(""):'<div class="empty">No space matches these filters. Clear one to see more.</div>';
   document.querySelectorAll(".vname").forEach(n=>n.onclick=()=>select(n.dataset.id,false));
-  styleMarkers(); week(); agenda();
+  styleMarkers(); week(); agenda(); workshops();
 }
 function select(id,scroll){
   state.sel=state.sel===id&&!scroll?null:id; render();
@@ -300,12 +317,21 @@ function agenda(){
   document.getElementById("livenote").innerHTML=`From the venues' own calendars: ${cals}. Updated ${new Date(LIVE.generatedAt).toLocaleString("en-GB",{...BXL,dateStyle:"medium",timeStyle:"short"})}.`;
   sec.hidden=false;
 }
+function workshops(){
+  const today=new Date().toLocaleDateString("en-CA",BXL);
+  const up=WORKSHOPS.filter(w=>(w.end||w.start)>=today).sort((a,b)=>a.start.localeCompare(b.start));
+  const d=iso=>new Date(iso+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+  document.getElementById("wlist").innerHTML=up.length?up.map(w=>`<article class="wcard"><div class="when">${d(w.start)}${w.end&&w.end!==w.start?` – ${d(w.end)}`:""}${w.time?` · ${esc(w.time)}`:""}</div>
+    <h3>${esc(w.title)}</h3><p>${esc([w.host,w.where].filter(Boolean).join(" · "))}</p>${w.who?`<p class="note">${esc(w.who)}</p>`:""}${w.price?`<p>${esc(w.price)}</p>`:""}
+    ${w.url?`<p><a href="${esc(w.url)}" target="_blank" rel="noopener">Details and sign-up</a></p>`:""}</article>`).join("")
+    :'<div class="empty">No workshops or masterclasses for artists are announced right now. The robot watches UP\'s pro meet-ups and Initiation Cirque\'s masterclass page, and new ones appear here once checked.</div>';
+}
 async function boot(){
   const [data,status,live]=await Promise.all([
     fetch("data/venues.json",{cache:"no-cache"}).then(r=>r.json()),
     fetch("data/status.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null),
     fetch("data/live.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]);
-  VENUES=data.venues; STATUS=status; LIVE=live;
+  VENUES=data.venues; WORKSHOPS=data.workshops||[]; STATUS=status; LIVE=live;
   document.getElementById("stamp").innerHTML=`${VENUES.length} spaces · ${VENUES.filter(isAerial).length} with aerial<br>listings checked ${fmtDate(data.checked)}`;
   if(STATUS) document.getElementById("robot").textContent=`Last robot visit: ${new Date(STATUS.runAt).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}.`;
   const ics=new URL("calendar.ics",location.href).href;

@@ -53,3 +53,26 @@ function dedupe(slots) {
     return true;
   });
 }
+
+const MONTHS = [
+  ['janvier', 'januari', 'january', 'jan'], ['février', 'fevrier', 'februari', 'february', 'feb', 'fév'],
+  ['mars', 'maart', 'march', 'mar'], ['avril', 'april', 'apr', 'avr'], ['mai', 'mei', 'may'],
+  ['juin', 'juni', 'june', 'jun'], ['juillet', 'juli', 'july', 'jul', 'juil'], ['août', 'aout', 'augustus', 'august', 'aug'],
+  ['septembre', 'september', 'sept', 'sep'], ['octobre', 'oktober', 'october', 'oct', 'okt'],
+  ['novembre', 'november', 'nov'], ['décembre', 'decembre', 'december', 'dec', 'déc'],
+];
+const MONTH_RE = new RegExp(`\\b(\\d{1,2})(?:er|e|st|nd|rd|th)?\\s+(${MONTHS.flat().join('|')})(?![a-zà-ÿ])\\.?(?:\\s+(20\\d{2}))?`, 'gi');
+
+/* Calendar dates such as "22 février 2027" or "3 nov", as YYYY-MM-DD (year guessed when missing). */
+export function findDates(text, today = new Date()) {
+  const found = new Set();
+  for (const m of text.matchAll(MONTH_RE)) {
+    const month = MONTHS.findIndex((names) => names.includes(m[2].toLowerCase()));
+    const day = +m[1];
+    if (month < 0 || day < 1 || day > 31) continue;
+    let year = m[3] ? +m[3] : today.getUTCFullYear();
+    if (!m[3] && new Date(Date.UTC(year, month, day)) < new Date(today.getTime() - 60 * 864e5)) year++;
+    found.add(`${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
+  }
+  return [...found].sort();
+}
