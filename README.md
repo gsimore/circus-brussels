@@ -82,5 +82,5 @@ Node 20 or later. Behind an HTTPS proxy, run Node 22.21+ with `NODE_USE_ENV_PROX
 
 ## Credits
 
-Map data © OpenStreetMap contributors, tiles © CARTO. The robot identifies itself in its
+Map data and tiles © OpenStreetMap contributors. The robot identifies itself in its
 User-Agent, reads each page once a week, and only reads public pages.

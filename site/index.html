@@ -15,7 +15,7 @@
 :root{
   --bg:#fff8ea; --surface:#ffffff; --ink:#241a2f; --muted:#6a5e72; --line:#ecdcbf;
   --accent:#df2f2a; --aerial:#df2f2a; --ground:#1d7688; --pole:#7a50b0; --open:#8a6700;
-  --yellow:#fdda24; --on-yellow:#241a2f; --on-accent:#ffffff; --flag-black:#241a2f; --canvas:#fffdf7;
+  --yellow:#fdda24; --on-yellow:#241a2f; --on-accent:#ffffff; --flag-black:#241a2f; --canvas:#fffdf7; --tiles:saturate(.85);
   --display:"Fredoka","Baloo 2","Trebuchet MS",system-ui,sans-serif;
   --body:"Atkinson Hyperlegible",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
@@ -24,11 +24,11 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#1a1424; --surface:#251d31; --ink:#fbf3e4; --muted:#b8adc2; --line:#3e3350;
   --accent:#ff5d52; --aerial:#ff5d52; --ground:#5cc2d3; --pole:#c4a3f2; --open:#ffd34d;
-  --yellow:#fdda24; --on-yellow:#241a2f; --on-accent:#1a1424; --flag-black:#0b0810; --canvas:#2e2440; color-scheme:dark }}
+  --yellow:#fdda24; --on-yellow:#241a2f; --on-accent:#1a1424; --flag-black:#0b0810; --canvas:#2e2440; --tiles:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6); color-scheme:dark }}
 :root[data-theme="dark"]{
   --bg:#1a1424; --surface:#251d31; --ink:#fbf3e4; --muted:#b8adc2; --line:#3e3350;
   --accent:#ff5d52; --aerial:#ff5d52; --ground:#5cc2d3; --pole:#c4a3f2; --open:#ffd34d;
-  --yellow:#fdda24; --on-yellow:#241a2f; --on-accent:#1a1424; --flag-black:#0b0810; --canvas:#2e2440; color-scheme:dark }
+  --yellow:#fdda24; --on-yellow:#241a2f; --on-accent:#1a1424; --flag-black:#0b0810; --canvas:#2e2440; --tiles:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6); color-scheme:dark }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
@@ -54,6 +54,7 @@ h2{font:600 1.6rem/1 var(--display);margin:0 0 10px}
 #map{height:min(70vh,620px);border-radius:4px;background:var(--bg)}
 @media (max-width:860px){#map{height:360px}}
 .leaflet-container{font:13px/1.4 var(--body)}
+.leaflet-tile-pane{filter:var(--tiles)}
 .leaflet-popup-content{margin:10px 12px}
 .pop b{font:600 1.05rem/1.1 var(--display);display:block}
 .pop button{margin-top:6px;font:inherit;font-size:13px;background:none;border:0;padding:0;color:#df2f2a;text-decoration:underline;cursor:pointer}
@@ -253,11 +254,10 @@ const cssVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).t
 function initMap(){
   map=L.map("map",{scrollWheelZoom:false}).setView([50.846,4.355],13);
   const dark=matchMedia("(prefers-color-scheme: dark)");
-  let tiles;
-  const setTiles=()=>{ if(tiles) map.removeLayer(tiles);
-    tiles=L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark.matches?"dark_all":"light_all"}/{z}/{x}/{y}{r}.png`,{maxZoom:19,subdomains:"abcd",
-      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map); };
-  setTiles(); dark.addEventListener?.("change",()=>{setTiles();drawMarkers();});
+  /* OpenStreetMap's own tiles: no key needed. Dark mode darkens them with a CSS filter. */
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+  dark.addEventListener?.("change",drawMarkers);
   drawMarkers();
   map.fitBounds(L.latLngBounds(VENUES.map(v=>[v.lat,v.lon])).pad(0.12));
 }
