@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio';
 
 const USER_AGENT =
-  'circus-brussels-directory/1.0 (+https://github.com/gsimore/circus-brussels; checks public timetables once a day)';
+  'circus-brussels-directory/1.0 (+https://github.com/gsimore/circus-brussels; checks public timetables once a week)';
 
 const BLOCK = 'p,br,li,tr,h1,h2,h3,h4,h5,h6,div,section,article,td,th,dt,dd,table,ul,ol';
 const NOISE = 'script,style,noscript,svg,iframe,form,nav,header,footer,.cookie,.cookies,#cookie-notice,.cmplz-cookiebanner';

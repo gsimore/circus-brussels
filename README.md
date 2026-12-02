@@ -5,7 +5,7 @@ spaces with rigging. Recreational classes are out of scope; a class is listed on
 serves working artists (a pro workshop, say), so check that before adding one. The site has a
 map, a calendar of the coming week (venues' own calendars plus listed weekly sessions), a subscribable calendar
 and a card per space. It is a static site on
-GitHub Pages, kept current by a robot that reads each school's timetable pages every morning.
+GitHub Pages, kept current by a robot that reads each school's timetable pages every Monday.
 
 ## How it stays current
 
@@ -13,7 +13,7 @@ The listings in `site/data/venues.json` are written by a person. The robot never
 It watches the artist-training pages listed in `scraper/sources.js` (not class pages) and
 records what changes:
 
-1. Every morning the `Check venue pages and publish` workflow fetches each page and reduces it
+1. Every Monday morning the `Check venue pages and publish` workflow fetches each page and reduces it
    to its readable text, plus the names of any PDFs and images, since some schools publish
    prices or timetables only that way.
 2. It compares that text with the page's last snapshot in `scraper/snapshots/`.
@@ -83,4 +83,4 @@ Node 20 or later. Behind an HTTPS proxy, run Node 22.21+ with `NODE_USE_ENV_PROX
 ## Credits
 
 Map data © OpenStreetMap contributors, tiles © CARTO. The robot identifies itself in its
-User-Agent, reads each page once a day, and only reads public pages.
+User-Agent, reads each page once a week, and only reads public pages.

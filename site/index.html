@@ -220,7 +220,7 @@ h2::after{content:"";display:inline-block;width:.42em;height:.42em;margin-left:.
       <div>
         <h3>How current is this?</h3>
         <p>This directory lists artist training only: open trainings, practice slots and professional meet-ups. Recreational classes are left out on purpose, and a class appears only when it serves working artists.</p>
-        <p>A robot visits every venue's training page each morning and notes what changed. A person then updates the listing, so a slot here is the season plan as published, not a live booking. A card says when its venue's page changed recently.</p>
+        <p>A robot visits every venue's training page every Monday and notes what changed. A person then updates the listing, so a slot here is the season plan as published, not a live booking. A card says when its venue's page changed recently.</p>
         <p class="note" id="robot"></p>
       </div>
       <div>
@@ -294,7 +294,7 @@ function watchLine(v){
   /* A page that changed in the last two weeks may have moved ahead of its listing. */
   const pending=srcs.filter(s=>s.lastChangedAt&&Date.now()-new Date(s.lastChangedAt)<14*864e5).sort((a,b)=>b.lastChangedAt.localeCompare(a.lastChangedAt));
   const failed=srcs.filter(s=>!s.ok);
-  let t=`Website watched daily · last visit ${fmtDate(STATUS.runAt)}`;
+  let t=`Website checked weekly · last visit ${fmtDate(STATUS.runAt)}`;
   if(pending.length) return `<div class="watch changed">${t} · their page changed on ${fmtDate(pending[0].lastChangedAt)}; check it before you go</div>`;
   if(failed.length===srcs.length) t+=" · page unreachable";
   return `<div class="watch">${t}</div>`;

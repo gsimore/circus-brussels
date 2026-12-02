@@ -52,7 +52,7 @@ const report = buildReport();
 await writeFile(join(OUT, 'report.md'), report);
 if (results.some((r) => r.changed)) {
   const log = join(HERE, 'CHANGES.md');
-  const header = '# Venue page changes\n\nNewest first. Written by the robot each morning a watched page changes.\n';
+  const header = '# Venue page changes\n\nNewest first. Written by the robot each Monday a watched page has changed.\n';
   const old = existsSync(log) ? (await readFile(log, 'utf8')).replace(header, '') : '';
   await writeFile(log, `${header}\n---\n\n${report}${old}`);
 }
