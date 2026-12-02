@@ -113,6 +113,22 @@ section.live{margin-top:36px}
 .ics code{font:12px var(--mono);background:var(--surface);border:1px solid var(--line);padding:2px 6px;border-radius:3px;overflow-wrap:anywhere}
 .ics button{font:inherit;font-size:13px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:2px 9px;cursor:pointer}
 .aitem.dim{opacity:.25}
+.rotate-hint{display:none;margin:0 0 10px;font-size:13px;color:var(--muted)}
+.rotate-hint::before{content:"\21BB";display:inline-block;margin-right:6px;color:var(--accent);font-weight:700}
+@media (orientation:portrait) and (max-width:700px){.rotate-hint{display:block}}
+/* Landscape below desktop width (a phone or tablet turned sideways): the whole week side by side. */
+@media (orientation:landscape) and (max-width:1099px){.agenda{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.aday{padding:6px;gap:4px;border-radius:10px}}
+@media (orientation:landscape) and (max-height:520px){
+  .lede,.stamp,.kicker{display:none}
+  h1{font-size:2.4rem}
+  .tent{width:44px}
+  .bunting{height:18px;margin-bottom:0}
+  .aday h3{font-size:.9rem}
+  .aitem{font-size:11px;line-height:1.3;padding:4px 5px;border-left-width:3px}
+  .aitem .t{font-size:10.5px}
+  .aitem .w,.aitem .n,.aday .none{font-size:10px}
+  .aitem .w::before{width:5px;height:5px}
+}
 .note{font-size:13px;color:var(--muted);margin:8px 2px 0}
 section.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
 section.about p{margin:0 0 8px;max-width:65ch}
@@ -195,6 +211,7 @@ h2::after{content:"";display:inline-block;width:.42em;height:.42em;margin-left:.
         <h2>This week</h2>
         <div class="ics"><span>Subscribe in your calendar app:</span><code id="icsurl">calendar.ics</code><button id="icscopy" type="button">Copy link</button></div>
       </div>
+      <p class="rotate-hint">Turn your phone sideways to see the whole week at once.</p>
       <div class="agenda" id="agenda"></div>
       <p class="note" id="livenote"></p>
     </section>
