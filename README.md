@@ -11,27 +11,25 @@ GitHub Pages, kept current by a robot that reads each school's timetable pages e
 
 The listings in `site/data/venues.json` are written by a person. The robot never edits them.
 It watches the artist-training pages listed in `scraper/sources.js` (not class pages) and
-tells you when one changes:
+records what changes:
 
 1. Every morning the `Check venue pages and publish` workflow fetches each page and reduces it
    to its readable text, plus the names of any PDFs and images, since some schools publish
    prices or timetables only that way.
-2. It compares that text with the snapshot in `scraper/snapshots/` that was last reviewed.
-3. When a page differs, it opens (or adds to) the pull request **Venue pages changed: review
-   the timetables**. The description shows the changed lines, and any day-and-time slots on
-   the page that the site doesn't list.
-4. You edit `site/data/venues.json` on that pull request's branch (`robot/page-changes`) if
-   the change matters for adults, then merge. Merging marks the pages as reviewed. If nothing
-   needs changing, merge anyway; closing it unmerged means the same change is reported again
-   the next morning.
-5. Every run also redeploys the site. While a change awaits review, its venue's card says so.
+2. It compares that text with the page's last snapshot in `scraper/snapshots/`.
+3. When a page differs, it commits the new snapshot straight to `main`. The commit message,
+   and the top of `scraper/CHANGES.md`, show the changed lines, any day-and-time slots the
+   site doesn't list, and any upcoming dates on workshop pages.
+4. Read the change and update `site/data/venues.json` if it matters for artist training.
+5. Every run also redeploys the site. For 14 days after a venue's page changes, its card says
+   so, so visitors know to check.
 
 Some venues keep a public calendar of their own (Trapèze ASBL's artist training is on Teamup).
 Those calendars are read every two hours (`scraper/live.js`) and shown on the site as they are,
-with no review step, since the venue itself is the source.
+since the venue itself is the source.
 
-Pages the robot can't read (a timeout, or bot protection) are listed in the pull request
-description and marked on the site, and never count as a change.
+Pages the robot can't read (a timeout, or bot protection) are listed in the report and marked
+on the site, and never count as a change.
 
 ## Editing a listing
 
@@ -46,7 +44,7 @@ Each venue in `site/data/venues.json` has:
 | `formats` | Any of `open`, `dropin`, `subscription`, `course`, `workshop` |
 | `access`, `rigging`, `langs`, `price`, `contact`, `notes` | Free text shown on the card |
 | `season` | `from` / `until` dates; the calendar repeats sessions only within them |
-| `liveCalendar` | A calendar the venue keeps itself: `name`, `feed` (iCalendar URL), `page`, and `ignoreCategories` to hide (Trapèze ASBL's "Only Cross First Space"). Its next four weeks appear under "Next two weeks" without review, refreshed every two hours |
+| `liveCalendar` | A calendar the venue keeps itself: `name`, `feed` (iCalendar URL), `page`, and `ignoreCategories` to hide (Trapèze ASBL's "Only Cross First Space"). Its next four weeks appear under "Next two weeks", refreshed every two hours |
 | `sessions` | Weekly slots: `day` (0 = Monday), `start`, `end`, `label`, `disc`, `kind` (`class` or `open`) |
 | `ignoredSlots` | Slots on the venue's pages deliberately left off, such as recreational classes, so the robot stops reporting them |
 | `status` | `ok`, or `check` to show an "Unconfirmed" badge |
@@ -55,8 +53,8 @@ Each venue in `site/data/venues.json` has:
 Workshops and masterclasses for working artists go in the top-level `workshops` list, one entry
 each: `title`, `start` and `end` (YYYY-MM-DD), optional `time`, `host`, `where`, `who`, `price`
 and `url`. They leave the site after their end date. Pages that announce them are watched with
-`venue: 'workshops'` in `scraper/sources.js`; when one changes, the review pull request lists
-the upcoming dates it finds.
+`venue: 'workshops'` in `scraper/sources.js`; when one changes, the report lists the upcoming
+dates it finds.
 
 To watch another page, add it to `scraper/sources.js`. Its first run records a snapshot
 without reporting a change.
@@ -79,8 +77,6 @@ Node 20 or later. Behind an HTTPS proxy, run Node 22.21+ with `NODE_USE_ENV_PROX
 ## Setup on GitHub
 
 - **Settings → Pages → Source: GitHub Actions.**
-- **Settings → Actions → General → Workflow permissions:** tick *Allow GitHub Actions to
-  create and approve pull requests*, so the robot can open its review pull request.
 - GitHub Pages needs a public repository on a free plan.
 
 ## Credits

@@ -21,8 +21,7 @@ jobs:
     outputs:
       pages: ${{ steps.pages.outcome }}
     permissions:
-      contents: write       # push the robot's review branch
-      pull-requests: write  # open or update the review pull request
+      contents: write  # commit changed page snapshots to main
     steps:
       - uses: actions/checkout@v5
         with:
@@ -42,7 +41,7 @@ jobs:
 
       - id: pages
         uses: actions/configure-pages@v5
-        continue-on-error: true # Pages off: still check the pages and open the review PR
+        continue-on-error: true # Pages off: still check the pages and commit changes
 
       - id: scrape
         if: github.event_name != 'schedule' || github.event.schedule == '17 5 * * *'
@@ -51,11 +50,9 @@ jobs:
         env:
           PREVIOUS_STATUS_URL: ${{ steps.pages.outputs.base_url && format('{0}/data/status.json', steps.pages.outputs.base_url) || '' }}
 
-      - name: Open or update the review pull request
+      - name: Commit changed pages to main
         if: steps.scrape.outputs.changed == 'true' && github.ref == 'refs/heads/main'
-        run: bash scraper/open-review-pr.sh
-        env:
-          GH_TOKEN: ${{ github.token }}
+        run: bash scraper/commit-changes.sh
 
       - name: Keep the last page-watch status on calendar-only runs
         if: steps.scrape.outcome == 'skipped' && steps.pages.outputs.base_url

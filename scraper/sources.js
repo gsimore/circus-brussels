@@ -18,7 +18,7 @@ export const SOURCES = [
 
   /*
    * Workshops and masterclasses for working artists, at venues that otherwise only teach
-   * recreational classes. Dates found here go into `workshops` in venues.json after review.
+   * recreational classes. Dates found here are copied into `workshops` in venues.json by hand.
    */
   { id: 'initiation-silks-masterclass', venue: 'workshops', url: 'https://www.initiation-cirque.be/stages/masterclass-tissu-aerien-bruxelles-ixelles' },
 ];

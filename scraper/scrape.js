@@ -1,12 +1,12 @@
 /*
- * Visits every source page, compares what it says with the snapshot last reviewed by a
- * person, and writes:
- *   - snapshots/<source>.txt   the page as read today (changed files go into a pull request)
- *   - out/report.md            what changed, and the time slots found, for the reviewer
- *   - ../site/data/status.json when each page was visited and whether it awaits review
+ * Visits every source page, compares what it says with its last snapshot, and writes:
+ *   - snapshots/<source>.txt   the page as read today (the robot commits changed ones to main)
+ *   - out/report.md            what changed, and the times or dates found on the page
+ *   - CHANGES.md               the same report, newest first, when anything changed
+ *   - ../site/data/status.json when each page was visited and last changed
  * Usage: node scrape.js [--only <source-id>]
- * PREVIOUS_STATUS_URL, if set, is the deployed status.json, read to keep the date a
- * pending change was first seen.
+ * PREVIOUS_STATUS_URL, if set, is the deployed status.json, read to keep each page's
+ * last-changed date.
  */
 import { readFile, writeFile, mkdir, appendFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -48,7 +48,14 @@ for (const src of sources) {
 }
 
 await writeFile(STATUS_FILE, JSON.stringify(buildStatus(), null, 2) + '\n');
-await writeFile(join(OUT, 'report.md'), buildReport());
+const report = buildReport();
+await writeFile(join(OUT, 'report.md'), report);
+if (results.some((r) => r.changed)) {
+  const log = join(HERE, 'CHANGES.md');
+  const header = '# Venue page changes\n\nNewest first. Written by the robot each morning a watched page changes.\n';
+  const old = existsSync(log) ? (await readFile(log, 'utf8')).replace(header, '') : '';
+  await writeFile(log, `${header}\n---\n\n${report}${old}`);
+}
 
 const changedIds = results.filter((r) => r.changed || r.baseline).map((r) => r.src.id);
 if (process.env.GITHUB_OUTPUT) {
@@ -69,8 +76,8 @@ function buildStatus() {
       venue: r.src.venue,
       url: r.src.url,
       ok: r.ok,
-      changedSinceReview: r.changed,
-      lastChangedAt: r.changed ? (prev?.changedSinceReview && prev.lastChangedAt) || runAt : prev?.lastChangedAt ?? null,
+      changedToday: r.changed,
+      lastChangedAt: r.changed ? runAt : prev?.lastChangedAt ?? null,
       ...(r.ok ? {} : { error: r.error }),
     };
   }
@@ -84,7 +91,7 @@ function buildReport() {
   const parts = [
     `Robot run of ${runAt.slice(0, 16).replace('T', ' ')} UTC: ${changed.length} page(s) changed, ${failed.length} unreachable, ${results.length} checked.`,
     '',
-    'Merging this pull request marks these pages as reviewed. Before merging, update `site/data/venues.json` on this branch for anything that changed for artist training (times, prices, access, new workshops or masterclasses), and its `checked` dates.',
+    'Check each change below against `site/data/venues.json` and update the listing if it matters for artist training (times, prices, access, new workshops or masterclasses), with its `checked` date.',
   ];
   for (const r of changed) {
     const venue = venues.find((v) => v.id === r.src.venue);
@@ -102,11 +109,11 @@ function buildReport() {
   return parts.join('\n') + '\n';
 }
 
-/* Slots the changed page lists that the venue's listing lacks, as a hint for the reviewer. */
+/* Slots the changed page lists that the venue's listing lacks, as a hint for whoever updates the listing. */
 function slotComparison(r, venue) {
   const found = findSlots(r.text);
   if (!found.length) return ['', '_No day-and-time slots recognised on this page; read the diff above._'];
-  /* ignoredSlots are slots a reviewer chose to leave off the site, such as children's classes. */
+  /* ignoredSlots are slots deliberately left off the site, such as recreational classes. */
   const listed = new Set([...(venue?.sessions ?? []), ...(venue?.ignoredSlots ?? [])].map((s) => `${s.day} ${s.start} ${s.end}`));
   const fmt = (s) => `${DAYS[s.day]} ${s.start}–${s.end}`;
   const missing = found.filter((s) => !listed.has(`${s.day} ${s.start} ${s.end}`));
