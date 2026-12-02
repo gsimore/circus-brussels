@@ -55,6 +55,11 @@ if (process.env.GITHUB_OUTPUT) {
   await appendFile(process.env.GITHUB_OUTPUT, `changed=${changedIds.length > 0}\nchanged_ids=${changedIds.join(',')}\n`);
 }
 console.log(`\n${changedIds.length} changed, ${results.filter((r) => !r.ok).length} failed, ${results.length} checked.`);
+/* One site down is normal; none readable means the robot itself is broken. */
+if (results.every((r) => !r.ok)) {
+  console.error('No page could be read.');
+  process.exitCode = 1;
+}
 
 function buildStatus() {
   const out = { runAt, sources: {} };
