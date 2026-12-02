@@ -64,7 +64,16 @@ h2{font:600 1.6rem/1 var(--display);margin:0 0 10px}
 .vcard{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px;min-width:0}
 .vcard.sel{border-color:var(--ink);box-shadow:5px 5px 0 var(--accent)}
 .vhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.vname{font:600 1.35rem/1.05 var(--display);margin:0;cursor:pointer}
+.vname{font:600 1.35rem/1.05 var(--display);margin:0}
+.sum{font-size:14px}
+.vcard summary{list-style:none;cursor:pointer;display:grid;gap:6px;position:relative;padding-right:40px}
+.vcard summary::-webkit-details-marker{display:none}
+.vcard summary::after{content:"+";position:absolute;top:0;right:0;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:700 16px/1 var(--mono);color:var(--accent)}
+.vcard details[open] summary::after{content:"\2212";background:var(--yellow);color:var(--on-yellow);border-color:var(--on-yellow)}
+.vcard summary:hover::after{border-color:var(--accent)}
+.vcard summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+.vbody{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}
+.listbar{display:flex;justify-content:flex-end;margin-bottom:10px}
 .badges{display:flex;gap:6px;flex-wrap:wrap}
 .badge{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 9px;border-radius:999px;border:1.5px solid currentColor}
 .b-aerial{color:var(--aerial)} .b-ground{color:var(--ground)} .b-pole{color:var(--pole)} .b-check{color:var(--open)}
@@ -213,6 +222,7 @@ h2::after{content:"";display:inline-block;width:.42em;height:.42em;margin-left:.
   </div>
 
   <div class="panel" data-panel="places" hidden>
+    <div class="listbar"><button class="chip" id="openall" type="button">Expand all</button></div>
     <div class="list" id="list"></div>
   </div>
 
@@ -239,7 +249,7 @@ const DISC={trapeze:"Flying trapeze",static:"Static trapeze",silks:"Silks",hoop:
 const AUD={pro:"Professional artists",experienced:"Experienced, autonomous",open:"Open to all levels"};
 const AERIAL=new Set(["trapeze","static","silks","hoop","rope","straps","byo","aerial"]);
 let VENUES=[], WORKSHOPS=[], STATUS=null, LIVE=null, map, markers={};
-const state={aerial:false,disc:new Set(),aud:new Set(),sel:null};
+const state={aerial:false,disc:new Set(),aud:new Set(),sel:null,open:new Set()};
 try{const s=JSON.parse(localStorage.getItem("cbx-filters2")||"null");if(s){state.aerial=!!s.aerial;state.disc=new Set(s.disc||[]);state.aud=new Set(s.aud||[]);}}catch(e){}
 const save=()=>{try{localStorage.setItem("cbx-filters2",JSON.stringify({aerial:state.aerial,disc:[...state.disc],aud:[...state.aud]}))}catch(e){}};
 const isAerial=v=>v.disciplines.some(d=>AERIAL.has(d));
@@ -299,30 +309,34 @@ function watchLine(v){
   if(failed.length===srcs.length) t+=" · page unreachable";
   return `<div class="watch">${t}</div>`;
 }
-function card(v){
+function card(v,full){
   const osm=`https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.lon}#map=18/${v.lat}/${v.lon}`;
   const rows=[v.who&&["Who",`<b>${esc(AUD[v.audience]||"")}</b>${v.who?` · ${esc(v.who)}`:""}`],["Disciplines",v.disciplines.map(d=>DISC[d]||d).join(", ")],["Access",esc(v.access)],
     v.rigging&&["Rigging",esc(v.rigging)],v.langs&&["Language",esc(v.langs)],v.price&&["Price",esc(v.price)],v.contact&&["Contact",esc(v.contact)],v.notes&&["Note",esc(v.notes)],
     ["Checked",`${fmtDate(v.checked)}${v.sourceUrl?` · <a href="${esc(v.sourceUrl)}" target="_blank" rel="noopener">source</a>`:""}`]].filter(Boolean);
-  return `<article class="vcard${state.sel===v.id?" sel":""}" id="v-${v.id}" tabindex="-1">
-    <div class="vhead"><h3 class="vname" data-id="${v.id}">${esc(v.name)}</h3>
+  const head=`<div class="vhead"><h3 class="vname">${esc(v.name)}</h3>
       <div class="badges">${{aerial:'<span class="badge b-aerial">Aerial</span>',pole:'<span class="badge b-pole">Chinese pole · no aerial</span>',ground:'<span class="badge b-ground">No aerial</span>'}[category(v)]}${v.status==="check"?'<span class="badge b-check">Unconfirmed</span>':""}</div></div>
     <div class="addr">${esc(v.address)}</div>
-    <dl class="facts">${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl>
+    <div class="sum">${esc(AUD[v.audience]||"")} · ${esc(v.disciplines.map(d=>DISC[d]||d).join(", "))}</div>`;
+  const body=`<dl class="facts">${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl>
     ${watchLine(v)}
-    <div class="links">${v.url?`<a href="${esc(v.url)}" target="_blank" rel="noopener">Website</a>`:""}<a href="${osm}" target="_blank" rel="noopener">Open in OpenStreetMap</a></div>
-  </article>`;
+    <div class="links">${v.url?`<a href="${esc(v.url)}" target="_blank" rel="noopener">Website</a>`:""}<a href="${osm}" target="_blank" rel="noopener">Open in OpenStreetMap</a></div>`;
+  /* Beside the map a card is shown whole; in the Places list it folds to its summary. */
+  if(full) return `<article class="vcard">${head}${body}</article>`;
+  return `<article class="vcard${state.sel===v.id?" sel":""}" id="v-${v.id}" tabindex="-1"><details data-id="${v.id}"${state.open.has(v.id)?" open":""}>
+    <summary>${head}</summary><div class="vbody">${body}</div></details></article>`;
 }
 function render(){
   const shown=VENUES.filter(matches);
-  document.getElementById("list").innerHTML=shown.length?shown.map(card).join(""):'<div class="empty">No space matches these filters. Clear one to see more.</div>';
-  document.querySelectorAll("#list .vname").forEach(n=>n.onclick=()=>select(n.dataset.id,"toggle"));
+  document.getElementById("list").innerHTML=shown.length?shown.map(v=>card(v)).join(""):'<div class="empty">No space matches these filters. Clear one to see more.</div>';
+  document.querySelectorAll("#list details").forEach(d=>d.ontoggle=()=>{d.open?state.open.add(d.dataset.id):state.open.delete(d.dataset.id);openAllLabel();});
+  openAllLabel();
   styleMarkers(); agenda(); workshops(); mapside();
   const n=(state.aerial?1:0)+state.disc.size+state.aud.size; document.getElementById("fcount").textContent=n?`· ${n} on`:"";
 }
 /* mode: "toggle" (a card's name), "map" (a pin: show it beside the map), "go" (open its card under Places). */
 function select(id,mode){
-  state.sel=mode==="toggle"&&state.sel===id?null:id; render();
+  state.sel=mode==="toggle"&&state.sel===id?null:id; if(mode==="go") state.open.add(id); render();
   const v=VENUES.find(x=>x.id===id); if(v&&state.sel&&map) map.panTo([v.lat,v.lon]);
   if(mode==="go"){
     show("places"); if(location.hash!=="#places") history.pushState(null,"","#places");
@@ -330,12 +344,16 @@ function select(id,mode){
     if(c){c.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});c.focus({preventScroll:true});}
   }
 }
+function openAllLabel(){
+  const all=[...document.querySelectorAll("#list details")], b=document.getElementById("openall");
+  b.textContent=all.length&&all.every(d=>d.open)?"Collapse all":"Expand all";
+}
 function mapside(){
   const v=VENUES.find(x=>x.id===state.sel), el=document.getElementById("mapside");
   const pick=`<div class="pick">${VENUES.filter(matches).map(x=>`<button type="button" data-id="${x.id}"><span class="dot" style="background:var(--${category(x)})"></span>${esc(x.short)}</button>`).join("")}</div>`;
-  el.innerHTML=v?card(v).replace(` id="v-${v.id}"`,"").replace('class="vcard sel"','class="vcard"')+pick:`<p class="note">Tap a pin, or pick a space:</p>${pick}`;
+  el.innerHTML=v?card(v,true)+pick:`<p class="note">Tap a pin, or pick a space:</p>${pick}`;
   el.querySelectorAll(".pick button").forEach(b=>b.onclick=()=>select(b.dataset.id,"map"));
-  el.querySelectorAll(".vname").forEach(n=>n.onclick=()=>select(n.dataset.id,"go"));
+  el.querySelectorAll(".vname").forEach(n=>{n.style.cursor="pointer";n.title="Open under Places";n.onclick=()=>select(state.sel,"go");});
 }
 const TABS=["week","where","places","about"];
 function show(tab){
@@ -420,6 +438,8 @@ async function boot(){
   const ics=new URL("calendar.ics",location.href).href;
   document.getElementById("icsurl").textContent=ics;
   document.getElementById("icscopy").onclick=async e=>{try{await navigator.clipboard.writeText(ics);e.target.textContent="Copied";}catch(err){getSelection().selectAllChildren(document.getElementById("icsurl"));}};
+  document.getElementById("openall").onclick=()=>{const all=[...document.querySelectorAll("#list details")],open=!all.every(d=>d.open);
+    VENUES.forEach(v=>open?state.open.add(v.id):state.open.delete(v.id));render();};
   chips(); initMap(); render(); show(location.hash.slice(1));
 }
 boot().catch(err=>{document.getElementById("list").innerHTML='<div class="empty">The listings could not load. Reload the page to try again.</div>';console.error(err);});
