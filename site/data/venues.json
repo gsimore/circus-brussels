@@ -111,13 +111,18 @@
       "who": "Artists' training. The Wednesday flying-trapeze session is for experienced flyers who can do at least 3 figures without safety lines.",
       "disciplines": [
         "trapeze",
+        "static",
+        "silks",
+        "hoop",
+        "rope",
+        "straps",
         "acro"
       ],
       "formats": [
         "open"
       ],
       "access": "Artist training in the gym, the préau (covered courtyard) and the Petit Hall, as published on their calendar. Autonomous flying-trapeze training on Wednesday evenings.",
-      "rigging": "Flying trapeze: platforms at 6 m with a net.",
+      "rigging": "Seven fixed aerial points where you rig your own apparatus, plus a flying trapeze with platforms at 6 m and a net.",
       "langs": "French",
       "price": "Flying-trapeze training €10 per session plus €20 yearly insurance",
       "contact": "asbltrapeze@gmail.com",
