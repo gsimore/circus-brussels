@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Where to Fly in Brussels</title>
-<meta name="description" content="Where and when to train circus in Brussels: aerial rigging, open trainings, weekly classes. Map, weekly timetable and directory.">
+<meta name="description" content="Where and when circus artists can train in Brussels: open trainings, practice spaces and aerial rigging. Map, live calendar and directory.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 2v14M24 2v14M6 16h20' stroke='%23c2361f' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="alternate" type="text/calendar" title="Weekly sessions" href="calendar.ics">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -108,7 +108,7 @@ section.about h3{font:800 1.2rem var(--display);text-transform:uppercase;letter-
   <header class="top">
     <div>
       <h1>Where to fly in <em>Brussels</em></h1>
-      <p class="lede">Training spaces for circus disciplines in the Brussels region: who has aerial rigging, when adults can train, and how you get in.</p>
+      <p class="lede">Where circus artists can train in Brussels: open trainings, practice slots and spaces with rigging, and how to get in. Recreational classes are left out.</p>
     </div>
     <div class="stamp" id="stamp">Loading…</div>
   </header>
@@ -118,7 +118,7 @@ section.about h3{font:800 1.2rem var(--display);text-transform:uppercase;letter-
       <button class="chip" id="f-aerial" aria-pressed="false">Aerial only</button>
     </div>
     <div class="fgroup" id="f-disc"><span class="flabel">Discipline</span></div>
-    <div class="fgroup" id="f-format"><span class="flabel">Access</span></div>
+    <div class="fgroup" id="f-aud"><span class="flabel">Who it's for</span></div>
   </div>
 
   <div class="grid">
@@ -155,12 +155,13 @@ section.about h3{font:800 1.2rem var(--display);text-transform:uppercase;letter-
   <section class="about">
     <div>
       <h3>How current is this?</h3>
-      <p>A robot visits every school's timetable page each morning. When a page changes, a person reads the change and updates the listing, so a slot here is the season plan as published, not a live booking.</p>
+      <p>This directory lists artist training only: open trainings, practice slots and professional meet-ups. Recreational classes are left out on purpose, and a class appears only when it serves working artists.</p>
+      <p>A robot visits every venue's training page each morning. When a page changes, a person reads the change and updates the listing, so a slot here is the season plan as published, not a live booking.</p>
       <p class="note" id="robot"></p>
     </div>
     <div>
       <h3>Know a space we missed?</h3>
-      <p>Jams, open trainings and studios with a free rigging point are the hardest to find. <a href="https://github.com/gsimore/circus-brussels/issues/new">Open an issue</a> with the name, address and when it runs, and it goes on the map.</p>
+      <p>Brussels is short on good training space for professional artists, and jams, open trainings and studios with a free rigging point are the hardest to find. <a href="https://github.com/gsimore/circus-brussels/issues/new">Open an issue</a> with the name, address and when it runs, and it goes on the map.</p>
     </div>
   </section>
 </div>
@@ -169,14 +170,14 @@ section.about h3{font:800 1.2rem var(--display);text-transform:uppercase;letter-
 <script>
 const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const DISC={trapeze:"Flying trapeze",static:"Static trapeze",silks:"Silks",hoop:"Hoop",rope:"Rope",straps:"Straps",chinesepole:"Chinese pole",acro:"Acro",handstand:"Handstands",juggling:"Juggling",balance:"Balance / Cyr wheel",pole:"Pole dance"};
-const FMT={subscription:"Season / yearly",course:"Weekly course",dropin:"Drop-in",open:"Open training",workshop:"Workshops"};
+const AUD={pro:"Professional artists",experienced:"Experienced, autonomous",open:"Open to all levels"};
 const AERIAL=new Set(["trapeze","static","silks","hoop","rope","straps","chinesepole"]);
 let VENUES=[], STATUS=null, LIVE=null, map, markers={};
-const state={aerial:false,disc:new Set(),fmt:new Set(),sel:null};
-try{const s=JSON.parse(localStorage.getItem("cbx-filters")||"null");if(s){state.aerial=!!s.aerial;state.disc=new Set(s.disc||[]);state.fmt=new Set(s.fmt||[]);}}catch(e){}
-const save=()=>{try{localStorage.setItem("cbx-filters",JSON.stringify({aerial:state.aerial,disc:[...state.disc],fmt:[...state.fmt]}))}catch(e){}};
+const state={aerial:false,disc:new Set(),aud:new Set(),sel:null};
+try{const s=JSON.parse(localStorage.getItem("cbx-filters2")||"null");if(s){state.aerial=!!s.aerial;state.disc=new Set(s.disc||[]);state.aud=new Set(s.aud||[]);}}catch(e){}
+const save=()=>{try{localStorage.setItem("cbx-filters2",JSON.stringify({aerial:state.aerial,disc:[...state.disc],aud:[...state.aud]}))}catch(e){}};
 const isAerial=v=>v.disciplines.some(d=>AERIAL.has(d));
-const matches=v=>!(state.aerial&&!isAerial(v))&&!(state.disc.size&&!v.disciplines.some(d=>state.disc.has(d)))&&!(state.fmt.size&&!v.formats.some(f=>state.fmt.has(f)));
+const matches=v=>!(state.aerial&&!isAerial(v))&&!(state.disc.size&&!v.disciplines.some(d=>state.disc.has(d)))&&!(state.aud.size&&!state.aud.has(v.audience));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtDate=iso=>iso?new Date(iso).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
 const cssVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -210,11 +211,11 @@ function styleMarkers(){
     if(state.sel===v.id) m.bringToFront();}
 }
 function chips(){
-  const used=new Set(VENUES.flatMap(v=>v.disciplines)),usedF=new Set(VENUES.flatMap(v=>v.formats));
+  const used=new Set(VENUES.flatMap(v=>v.disciplines)),usedA=new Set(VENUES.map(v=>v.audience));
   const mk=(el,mapp,set,u)=>{for(const k of Object.keys(mapp)) if(u.has(k)){const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=mapp[k];b.setAttribute("aria-pressed",set.has(k));
     b.onclick=()=>{set.has(k)?set.delete(k):set.add(k);b.setAttribute("aria-pressed",set.has(k));save();render();};el.appendChild(b);}};
   mk(document.getElementById("f-disc"),DISC,state.disc,used);
-  mk(document.getElementById("f-format"),FMT,state.fmt,usedF);
+  mk(document.getElementById("f-aud"),AUD,state.aud,usedA);
   const a=document.getElementById("f-aerial");a.setAttribute("aria-pressed",state.aerial);
   a.onclick=()=>{state.aerial=!state.aerial;a.setAttribute("aria-pressed",state.aerial);save();render();};
 }
@@ -231,7 +232,7 @@ function watchLine(v){
 }
 function card(v){
   const osm=`https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.lon}#map=18/${v.lat}/${v.lon}`;
-  const rows=[["Disciplines",v.disciplines.map(d=>DISC[d]||d).join(", ")],["Access",[v.formats.map(f=>FMT[f]).join(", "),esc(v.access)].filter(Boolean).join(" · ")],
+  const rows=[v.who&&["Who",`<b>${esc(AUD[v.audience]||"")}</b>${v.who?` · ${esc(v.who)}`:""}`],["Disciplines",v.disciplines.map(d=>DISC[d]||d).join(", ")],["Access",esc(v.access)],
     v.rigging&&["Rigging",esc(v.rigging)],v.langs&&["Language",esc(v.langs)],v.price&&["Price",esc(v.price)],v.contact&&["Contact",esc(v.contact)],v.notes&&["Note",esc(v.notes)],
     ["Checked",`${fmtDate(v.checked)}${v.sourceUrl?` · <a href="${esc(v.sourceUrl)}" target="_blank" rel="noopener">source</a>`:""}`]].filter(Boolean);
   return `<article class="vcard${state.sel===v.id?" sel":""}" id="v-${v.id}" tabindex="-1">
@@ -249,13 +250,13 @@ function week(){
   for(let d=0;d<7;d++){
     const slots=VENUES.flatMap(v=>(v.sessions||[]).filter(s=>s.day===d).map(s=>({...s,v}))).sort((a,b)=>a.start.localeCompare(b.start));
     h+=`<div class="day"><div class="dayname${d===today?" today":""}">${DAYS[d]}</div><div class="slots">${slots.map(s=>{
-      const c=s.kind==="open"?"var(--open)":AERIAL.has(s.disc)?"var(--aerial)":"var(--ground)";
+      const c=AERIAL.has(s.disc)?"var(--aerial)":"var(--ground)";
       return `<div class="slot${matches(s.v)?"":" dim"}" style="--c:${c}" data-id="${s.v.id}" tabindex="0" role="button"><div class="t">${s.start}–${s.end}</div><div class="v">${esc(s.v.short)}</div><div class="what">${esc(s.label)}</div></div>`}).join("")}</div></div>`;
   }
   el.innerHTML=h;
   el.querySelectorAll(".slot").forEach(s=>{s.onclick=()=>select(s.dataset.id,true);s.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(s.dataset.id,true);}};});
   const none=VENUES.filter(v=>!(v.sessions||[]).length).map(v=>v.short);
-  document.getElementById("weeknote").innerHTML=`Red: class with aerial. Blue: ground class. Gold: open training or drop-in.${none.length?` No published adult timetable for ${esc(none.join(", "))}; check their sites.`:""}`;
+  document.getElementById("weeknote").innerHTML=`Red: aerial rigs available. Blue: floor, acro and object work.${none.length?` ${esc(none.join(", "))}: booking only, no fixed hours.`:""}`;
 }
 function render(){
   const shown=VENUES.filter(matches);

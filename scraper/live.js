@@ -1,6 +1,7 @@
 /*
  * Reads the calendars venues keep themselves (`liveCalendar` in site/data/venues.json)
- * and writes the next four weeks of their events to site/data/live.json. These go on
+ * and writes the next four weeks of their events to site/data/live.json, minus the
+ * categories listed in `ignoreCategories`. These go on
  * the site without review: the venue is the source, and the feed is refreshed every
  * couple of hours.
  */
@@ -24,7 +25,10 @@ let failures = 0;
 for (const v of venues.filter((x) => x.liveCalendar)) {
   const cal = v.liveCalendar;
   try {
-    const events = expandCalendar(await fetchPage(cal.feed), from, to).map((e) => ({
+    const skip = new Set((cal.ignoreCategories ?? []).map((c) => c.toLowerCase()));
+    const events = expandCalendar(await fetchPage(cal.feed), from, to)
+      .filter((e) => !skip.has(e.category.toLowerCase()))
+      .map((e) => ({
       ...e,
       // Teamup puts the space in the title, "YOU CAN TRAIN (Gym)", and often leaves LOCATION empty.
       location: e.location || (e.title.match(/\(([^)]+)\)\s*$/) || [])[1] || '',

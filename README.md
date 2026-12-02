@@ -1,13 +1,17 @@
 # Where to Fly in Brussels
 
-A directory of places to train circus in the Brussels region, especially aerial: a map, a
-typical week, a subscribable calendar and a card per training space. It is a static site on
+A directory of where circus artists can train in Brussels: open trainings, practice slots and
+spaces with rigging. Recreational classes are out of scope; a class is listed only when it
+serves working artists (a pro workshop, say), so check that before adding one. The site has a
+map, the next two weeks from venues' own calendars, a typical week, a subscribable calendar
+and a card per space. It is a static site on
 GitHub Pages, kept current by a robot that reads each school's timetable pages every morning.
 
 ## How it stays current
 
 The listings in `site/data/venues.json` are written by a person. The robot never edits them.
-It watches the pages listed in `scraper/sources.js` and tells you when one changes:
+It watches the artist-training pages listed in `scraper/sources.js` (not class pages) and
+tells you when one changes:
 
 1. Every morning the `Check venue pages and publish` workflow fetches each page and reduces it
    to its readable text, plus the names of any PDFs and images, since some schools publish
@@ -38,12 +42,13 @@ Each venue in `site/data/venues.json` has:
 | `id`, `name`, `short` | Identifier, full name, and the short name used on the map and week grid |
 | `address`, `lat`, `lon` | Street address and its position (OpenStreetMap's Nominatim gives both) |
 | `disciplines` | Any of `trapeze` (flying), `static`, `silks`, `hoop`, `rope`, `straps`, `chinesepole`, `acro`, `handstand`, `juggling`, `balance`, `pole`; any of the first seven marks the space as aerial |
-| `formats` | Any of `subscription`, `course`, `dropin`, `open`, `workshop` |
+| `audience`, `who` | `pro` (professional artists only), `experienced` (autonomous practitioners) or `open` (all levels), and a sentence on who may come |
+| `formats` | Any of `open`, `dropin`, `subscription`, `course`, `workshop` |
 | `access`, `rigging`, `langs`, `price`, `contact`, `notes` | Free text shown on the card |
 | `season` | `from` / `until` dates; the calendar repeats sessions only within them |
-| `liveCalendar` | A calendar the venue keeps itself: `name`, `feed` (iCalendar URL) and `page`. Its next four weeks appear under "Next two weeks" without review, refreshed every two hours |
+| `liveCalendar` | A calendar the venue keeps itself: `name`, `feed` (iCalendar URL), `page`, and `ignoreCategories` to hide (Trapèze ASBL's "Only Cross First Space"). Its next four weeks appear under "Next two weeks" without review, refreshed every two hours |
 | `sessions` | Weekly slots: `day` (0 = Monday), `start`, `end`, `label`, `disc`, `kind` (`class` or `open`) |
-| `ignoredSlots` | Slots on the venue's pages deliberately left off, such as children's classes, so the robot stops reporting them |
+| `ignoredSlots` | Slots on the venue's pages deliberately left off, such as recreational classes, so the robot stops reporting them |
 | `status` | `ok`, or `check` to show an "Unconfirmed" badge |
 | `checked`, `sourceUrl` | When a person last confirmed the listing, and where |
 
