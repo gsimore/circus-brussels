@@ -235,9 +235,9 @@ h2::after{content:"";display:inline-block;width:.42em;height:.42em;margin-left:.
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-const DISC={trapeze:"Flying trapeze",static:"Static trapeze",silks:"Silks",hoop:"Hoop",rope:"Rope",straps:"Straps",byo:"Your own aerial apparatus (bring it)",chinesepole:"Chinese pole",acro:"Acro",handstand:"Handstands",juggling:"Juggling",balance:"Balance / Cyr wheel",pole:"Pole dance"};
+const DISC={trapeze:"Flying trapeze",static:"Static trapeze",silks:"Silks",hoop:"Hoop",rope:"Rope",straps:"Straps",byo:"Your own aerial apparatus (bring it)",aerial:"Aerial (ask what's rigged)",chinesepole:"Chinese pole",acro:"Acro",handstand:"Handstands",juggling:"Juggling",balance:"Balance / Cyr wheel",pole:"Pole dance"};
 const AUD={pro:"Professional artists",experienced:"Experienced, autonomous",open:"Open to all levels"};
-const AERIAL=new Set(["trapeze","static","silks","hoop","rope","straps","byo"]);
+const AERIAL=new Set(["trapeze","static","silks","hoop","rope","straps","byo","aerial"]);
 let VENUES=[], WORKSHOPS=[], STATUS=null, LIVE=null, map, markers={};
 const state={aerial:false,disc:new Set(),aud:new Set(),sel:null};
 try{const s=JSON.parse(localStorage.getItem("cbx-filters2")||"null");if(s){state.aerial=!!s.aerial;state.disc=new Set(s.disc||[]);state.aud=new Set(s.aud||[]);}}catch(e){}
@@ -398,7 +398,7 @@ function agenda(){
   el.querySelectorAll(".aitem").forEach(n=>{n.onclick=()=>select(n.dataset.id,"go");n.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(n.dataset.id,"go");}};});
   const none=VENUES.filter(v=>!(v.sessions||[]).length&&!liveIds.has(v.id)).map(v=>v.short);
   const cals=Object.entries(LIVE?.venues||{}).map(([id,c])=>`<a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(c.name)}</a>${c.ok?"":" (unreachable at last refresh)"}`).join(", ");
-  document.getElementById("livenote").innerHTML=(cals?`From the venues' own calendars: ${cals}, updated ${new Date(LIVE.generatedAt).toLocaleString("en-GB",{...BXL,dateStyle:"medium",timeStyle:"short"})}. `:"")+"Other venues' weekly sessions come from their listings, so holidays and closures may not show."+(none.length?` ${esc(none.join(", "))}: booking only, no fixed hours.`:"")+" Click a session to find the space on the map.";
+  document.getElementById("livenote").innerHTML=(cals?`From the venues' own calendars: ${cals}, updated ${new Date(LIVE.generatedAt).toLocaleString("en-GB",{...BXL,dateStyle:"medium",timeStyle:"short"})}. `:"")+"Other venues' weekly sessions come from their listings, so holidays and closures may not show."+(none.length?` ${esc(none.join(", "))}: no fixed hours, see their cards under Places.`:"")+" Click a session to find the space on the map.";
 }
 function workshops(){
   const today=new Date().toLocaleDateString("en-CA",BXL);
