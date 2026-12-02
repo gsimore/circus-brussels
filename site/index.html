@@ -288,17 +288,31 @@ function select(id,scroll){
   if(scroll){const c=document.getElementById("v-"+id);if(c){c.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});c.focus({preventScroll:true});}}
 }
 
-/* Live calendars kept by the venues themselves, refreshed by the robot every two hours. */
+/*
+ * The next two weeks: live calendars kept by the venues themselves (refreshed by the robot
+ * every two hours), plus the listed weekly sessions of venues that keep no such calendar.
+ */
 const KIND={"you can train":["can","Open to train"],"train quietly":["can","Train quietly"],"only cross first space":["off","Pass through only"],"no access":["off","No access"],"special events":["special","Special event"]};
 const BXL={timeZone:"Europe/Brussels"};
 const dayKey=d=>d.toLocaleDateString("en-CA",BXL);
 const hm=d=>d.toLocaleTimeString("en-GB",{...BXL,hour:"2-digit",minute:"2-digit"});
 function agenda(){
   const sec=document.getElementById("live");
-  if(!LIVE||!Object.keys(LIVE.venues||{}).length){sec.hidden=true;return;}
   const days=new Map(); const now=new Date();
   for(let i=0;i<14;i++){const d=new Date(now.getTime()+i*864e5);days.set(dayKey(d),{date:d,items:[]});}
-  for(const [id,cal] of Object.entries(LIVE.venues)){
+  const liveIds=new Set(Object.keys(LIVE?.venues||{}));
+  const nowHm=hm(now),today=dayKey(now);
+  for(const [k,day] of days){
+    const wd=(day.date.toLocaleDateString("en-GB",{...BXL,weekday:"short"}));
+    const dow=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].indexOf(wd);
+    for(const v of VENUES){
+      if(liveIds.has(v.id)) continue;
+      if(v.season&&((v.season.from&&k<v.season.from)||(v.season.until&&k>v.season.until))) continue;
+      for(const x of (v.sessions||[]).filter(x=>x.day===dow&&!(k===today&&x.end<=nowHm)))
+        day.items.push({t:`${x.start}–${x.end}`,sort:x.start,cls:"can",label:x.label,v,where:"Weekly, from the listing",title:x.label});
+    }
+  }
+  for(const [id,cal] of Object.entries(LIVE?.venues||{})){
     const v=VENUES.find(x=>x.id===id); if(!v) continue;
     for(const e of cal.events){
       const [cls,kindLabel]=KIND[(e.category||"").toLowerCase()]||["can",e.category||"Session"];
@@ -311,11 +325,10 @@ function agenda(){
       }
     }
   }
-  const today=dayKey(now);
   document.getElementById("agenda").innerHTML=[...days.entries()].filter(([,d])=>d.items.length).map(([k,d])=>`<div class="aday${k===today?" today":""}"><h3>${d.date.toLocaleDateString("en-GB",{...BXL,weekday:"short",day:"numeric",month:"short"})}</h3>${
-    d.items.sort((a,b)=>a.sort.localeCompare(b.sort)).map(i=>`<div class="aitem ${i.cls==="off"?"off":""}${matches(i.v)?"":" dim"}" title="${esc(i.title)}"><span class="t">${i.t}</span><span><span class="k ${i.cls}">${esc(i.label)}</span> · ${esc(i.v.short)}<br><span class="w">${esc(i.where||"")}</span></span></div>`).join("")}</div>`).join("")||'<div class="empty">Nothing on the venues\' calendars in the next two weeks.</div>';
-  const cals=Object.entries(LIVE.venues).map(([id,c])=>`<a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(c.name)}</a>${c.ok?"":" (unreachable at last refresh)"}`).join(", ");
-  document.getElementById("livenote").innerHTML=`From the venues' own calendars: ${cals}. Updated ${new Date(LIVE.generatedAt).toLocaleString("en-GB",{...BXL,dateStyle:"medium",timeStyle:"short"})}.`;
+    d.items.sort((a,b)=>a.sort.localeCompare(b.sort)).map(i=>`<div class="aitem ${i.cls==="off"?"off":""}${matches(i.v)?"":" dim"}" title="${esc(i.title)}"><span class="t">${i.t}</span><span><span class="k ${i.cls}">${esc(i.label)}</span> · ${esc(i.v.short)}<br><span class="w">${esc(i.where||"")}</span></span></div>`).join("")}</div>`).join("")||'<div class="empty">No sessions in the next two weeks.</div>';
+  const cals=Object.entries(LIVE?.venues||{}).map(([id,c])=>`<a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(c.name)}</a>${c.ok?"":" (unreachable at last refresh)"}`).join(", ");
+  document.getElementById("livenote").innerHTML=(cals?`From the venues' own calendars: ${cals}, updated ${new Date(LIVE.generatedAt).toLocaleString("en-GB",{...BXL,dateStyle:"medium",timeStyle:"short"})}. `:"")+"Other venues' weekly sessions come from their listings; holidays and closures may not show.";
   sec.hidden=false;
 }
 function workshops(){
