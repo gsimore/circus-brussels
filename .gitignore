@@ -2,3 +2,4 @@ node_modules/
 scraper/out/
 site/data/status.json
 site/calendar.ics
+site/data/live.json

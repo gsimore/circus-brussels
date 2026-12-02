@@ -51,3 +51,30 @@ test('extractText keeps table rows, drops navigation and lists files', () => {
   assert.ok(text.includes('[image] tarifs-2026.png'));
   assert.ok(!text.includes('logo.png'));
 });
+
+import { expandCalendar } from '../lib/calendar.js';
+
+test('expandCalendar applies recurrence, excluded dates, edits and Brussels time', () => {
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0',
+    'BEGIN:VTIMEZONE', 'TZID:Europe/Brussels',
+    'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD',
+    'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
+    'END:VTIMEZONE',
+    'BEGIN:VEVENT', 'UID:a', 'SUMMARY:YOU CAN TRAIN (Gym)', 'CATEGORIES:You can train',
+    'DTSTART;TZID=Europe/Brussels:20261207T180000', 'DTEND;TZID=Europe/Brussels:20261207T230000',
+    'RRULE:FREQ=WEEKLY', 'EXDATE;TZID=Europe/Brussels:20261214T180000', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:a', 'SUMMARY:YOU CAN TRAIN (Gym)', 'RECURRENCE-ID;TZID=Europe/Brussels:20261221T180000',
+    'DTSTART;TZID=Europe/Brussels:20261221T200000', 'DTEND;TZID=Europe/Brussels:20261221T230000', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:b', 'SUMMARY:Holidays', 'DTSTART;VALUE=DATE:20261224', 'DTEND;VALUE=DATE:20261226', 'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+  const got = expandCalendar(ics, new Date('2026-12-01T00:00:00Z'), new Date('2026-12-29T00:00:00Z'));
+  assert.deepEqual(got.map((e) => `${e.start} ${e.allDay}`), [
+    '2026-12-07T17:00:00.000Z false',
+    '2026-12-21T19:00:00.000Z false',
+    '2026-12-24 true',
+    '2026-12-28T17:00:00.000Z false',
+  ]);
+  assert.equal(got[0].category, 'You can train');
+});

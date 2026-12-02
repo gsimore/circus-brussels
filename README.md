@@ -22,6 +22,10 @@ It watches the pages listed in `scraper/sources.js` and tells you when one chang
    the next morning.
 5. Every run also redeploys the site. While a change awaits review, its venue's card says so.
 
+Some venues keep a public calendar of their own (Trapèze ASBL's artist training is on Teamup).
+Those calendars are read every two hours (`scraper/live.js`) and shown on the site as they are,
+with no review step, since the venue itself is the source.
+
 Pages the robot can't read (a timeout, or bot protection) are listed in the pull request
 description and marked on the site, and never count as a change.
 
@@ -37,6 +41,7 @@ Each venue in `site/data/venues.json` has:
 | `formats` | Any of `subscription`, `course`, `dropin`, `open`, `workshop` |
 | `access`, `rigging`, `langs`, `price`, `contact`, `notes` | Free text shown on the card |
 | `season` | `from` / `until` dates; the calendar repeats sessions only within them |
+| `liveCalendar` | A calendar the venue keeps itself: `name`, `feed` (iCalendar URL) and `page`. Its next four weeks appear under "Next two weeks" without review, refreshed every two hours |
 | `sessions` | Weekly slots: `day` (0 = Monday), `start`, `end`, `label`, `disc`, `kind` (`class` or `open`) |
 | `ignoredSlots` | Slots on the venue's pages deliberately left off, such as children's classes, so the robot stops reporting them |
 | `status` | `ok`, or `check` to show an "Unconfirmed" badge |
@@ -53,6 +58,7 @@ npm ci
 npm test                 # parser and extractor tests
 node scrape.js           # fetch every page; writes snapshots/, out/report.md, ../site/data/status.json
 node scrape.js --only ecbru-silks
+node live.js             # writes ../site/data/live.json from venues' own calendars
 node build-ics.js        # writes ../site/calendar.ics
 cd ../site && python3 -m http.server 8000
 ```

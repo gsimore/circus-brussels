@@ -68,7 +68,18 @@ dl.facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
 a{color:var(--accent)}
 .empty{color:var(--muted);padding:20px;border:1px dashed var(--line);border-radius:6px}
-section.week{margin-top:36px}
+section.week,section.live{margin-top:36px}
+.agenda{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.aday{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-width:0}
+.aday h3{font:800 1.05rem var(--display);text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}
+.aday.today h3{color:var(--accent)}
+.aitem{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 8px;font-size:13px;padding:3px 0;border-top:1px dashed var(--line)}
+.aitem:first-of-type{border-top:0}
+.aitem .t{font:600 12px/1.6 var(--mono);font-variant-numeric:tabular-nums}
+.aitem .k{font-weight:700}
+.aitem .k.can{color:var(--open)} .aitem .k.special{color:var(--accent)}
+.aitem.off{color:var(--muted)} .aitem.off .k{font-weight:400}
+.aitem .w{color:var(--muted)}
 .weekhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 16px}
 .ics{font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ics code{font:12px var(--mono);background:var(--surface);border:1px solid var(--line);padding:2px 6px;border-radius:3px;overflow-wrap:anywhere}
@@ -84,7 +95,7 @@ section.week{margin-top:36px}
 .slot .t{font:600 12px var(--mono);font-variant-numeric:tabular-nums}
 .slot .v{font-weight:700}
 .slot .what{color:var(--muted)}
-.slot.dim{opacity:.25}
+.slot.dim,.aitem.dim{opacity:.25}
 .note{font-size:13px;color:var(--muted);margin:8px 2px 0}
 section.about{margin-top:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;border-top:3px solid var(--ink);padding-top:16px}
 section.about p{margin:0 0 8px;max-width:65ch}
@@ -124,6 +135,14 @@ section.about h3{font:800 1.2rem var(--display);text-transform:uppercase;letter-
     </div>
   </div>
 
+  <section class="live" id="live" hidden>
+    <div class="weekhead">
+      <h2>Next two weeks</h2>
+      <p class="note" id="livenote"></p>
+    </div>
+    <div class="agenda" id="agenda"></div>
+  </section>
+
   <section class="week">
     <div class="weekhead">
       <h2>Typical week</h2>
@@ -152,7 +171,7 @@ const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const DISC={trapeze:"Flying trapeze",static:"Static trapeze",silks:"Silks",hoop:"Hoop",rope:"Rope",straps:"Straps",chinesepole:"Chinese pole",acro:"Acro",handstand:"Handstands",juggling:"Juggling",balance:"Balance / Cyr wheel",pole:"Pole dance"};
 const FMT={subscription:"Season / yearly",course:"Weekly course",dropin:"Drop-in",open:"Open training",workshop:"Workshops"};
 const AERIAL=new Set(["trapeze","static","silks","hoop","rope","straps","chinesepole"]);
-let VENUES=[], STATUS=null, map, markers={};
+let VENUES=[], STATUS=null, LIVE=null, map, markers={};
 const state={aerial:false,disc:new Set(),fmt:new Set(),sel:null};
 try{const s=JSON.parse(localStorage.getItem("cbx-filters")||"null");if(s){state.aerial=!!s.aerial;state.disc=new Set(s.disc||[]);state.fmt=new Set(s.fmt||[]);}}catch(e){}
 const save=()=>{try{localStorage.setItem("cbx-filters",JSON.stringify({aerial:state.aerial,disc:[...state.disc],fmt:[...state.fmt]}))}catch(e){}};
@@ -242,18 +261,50 @@ function render(){
   const shown=VENUES.filter(matches);
   document.getElementById("list").innerHTML=shown.length?shown.map(card).join(""):'<div class="empty">No space matches these filters. Clear one to see more.</div>';
   document.querySelectorAll(".vname").forEach(n=>n.onclick=()=>select(n.dataset.id,false));
-  styleMarkers(); week();
+  styleMarkers(); week(); agenda();
 }
 function select(id,scroll){
   state.sel=state.sel===id&&!scroll?null:id; render();
   const v=VENUES.find(x=>x.id===id); if(v&&state.sel) map.panTo([v.lat,v.lon]);
   if(scroll){const c=document.getElementById("v-"+id);if(c){c.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});c.focus({preventScroll:true});}}
 }
+
+/* Live calendars kept by the venues themselves, refreshed by the robot every two hours. */
+const KIND={"you can train":["can","Open to train"],"train quietly":["can","Train quietly"],"only cross first space":["off","Pass through only"],"no access":["off","No access"],"special events":["special","Special event"]};
+const BXL={timeZone:"Europe/Brussels"};
+const dayKey=d=>d.toLocaleDateString("en-CA",BXL);
+const hm=d=>d.toLocaleTimeString("en-GB",{...BXL,hour:"2-digit",minute:"2-digit"});
+function agenda(){
+  const sec=document.getElementById("live");
+  if(!LIVE||!Object.keys(LIVE.venues||{}).length){sec.hidden=true;return;}
+  const days=new Map(); const now=new Date();
+  for(let i=0;i<14;i++){const d=new Date(now.getTime()+i*864e5);days.set(dayKey(d),{date:d,items:[]});}
+  for(const [id,cal] of Object.entries(LIVE.venues)){
+    const v=VENUES.find(x=>x.id===id); if(!v) continue;
+    for(const e of cal.events){
+      const [cls,kindLabel]=KIND[(e.category||"").toLowerCase()]||["can",e.category||"Session"];
+      const label=cls==="special"?e.title:kindLabel;
+      if(e.allDay){
+        for(let d=new Date(e.start+"T12:00:00Z");dayKey(d)<e.end;d=new Date(d.getTime()+864e5)){const day=days.get(dayKey(d));if(day)day.items.push({t:"All day",sort:"00:00",cls,label,v,where:e.location,title:e.title});}
+      }else{
+        const s=new Date(e.start),en=new Date(e.end),day=days.get(dayKey(s));
+        if(day&&en>now) day.items.push({t:`${hm(s)}–${hm(en)}`,sort:hm(s),cls,label,v,where:e.location,title:e.title});
+      }
+    }
+  }
+  const today=dayKey(now);
+  document.getElementById("agenda").innerHTML=[...days.entries()].filter(([,d])=>d.items.length).map(([k,d])=>`<div class="aday${k===today?" today":""}"><h3>${d.date.toLocaleDateString("en-GB",{...BXL,weekday:"short",day:"numeric",month:"short"})}</h3>${
+    d.items.sort((a,b)=>a.sort.localeCompare(b.sort)).map(i=>`<div class="aitem ${i.cls==="off"?"off":""}${matches(i.v)?"":" dim"}" title="${esc(i.title)}"><span class="t">${i.t}</span><span><span class="k ${i.cls}">${esc(i.label)}</span> · ${esc(i.v.short)}<br><span class="w">${esc(i.where||"")}</span></span></div>`).join("")}</div>`).join("")||'<div class="empty">Nothing on the venues\' calendars in the next two weeks.</div>';
+  const cals=Object.entries(LIVE.venues).map(([id,c])=>`<a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(c.name)}</a>${c.ok?"":" (unreachable at last refresh)"}`).join(", ");
+  document.getElementById("livenote").innerHTML=`From the venues' own calendars: ${cals}. Updated ${new Date(LIVE.generatedAt).toLocaleString("en-GB",{...BXL,dateStyle:"medium",timeStyle:"short"})}.`;
+  sec.hidden=false;
+}
 async function boot(){
-  const [data,status]=await Promise.all([
+  const [data,status,live]=await Promise.all([
     fetch("data/venues.json",{cache:"no-cache"}).then(r=>r.json()),
-    fetch("data/status.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]);
-  VENUES=data.venues; STATUS=status;
+    fetch("data/status.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch("data/live.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]);
+  VENUES=data.venues; STATUS=status; LIVE=live;
   document.getElementById("stamp").innerHTML=`${VENUES.length} spaces · ${VENUES.filter(isAerial).length} with aerial<br>listings checked ${fmtDate(data.checked)}`;
   if(STATUS) document.getElementById("robot").textContent=`Last robot visit: ${new Date(STATUS.runAt).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}.`;
   const ics=new URL("calendar.ics",location.href).href;

@@ -21,7 +21,7 @@
       "langs": "French",
       "price": "Yearly, income-based: €0 / €70 / €150 / €200, plus €20 insurance. Autonomous training €10 per session plus €20 yearly insurance.",
       "contact": "asbltrapeze@gmail.com",
-      "notes": "Season restarted 21 Sept 2026. The Wednesday training is semi-pro: you must do at least 3 figures without safety lines.",
+      "notes": "Season restarted 21 Sept 2026. The Wednesday training is semi-pro: you must do at least 3 figures without safety lines. Artists' open training in the gym, the préau (covered courtyard) and the Petit Hall on Rue de Russie follows their Teamup calendar, shown below the listing.",
       "season": {
         "from": "2026-09-21",
         "until": "2027-06-30"
@@ -90,7 +90,12 @@
           "end": "21:00",
           "why": "maintenance gym, not circus"
         }
-      ]
+      ],
+      "liveCalendar": {
+        "name": "Bethléem artist training",
+        "feed": "https://ics.teamup.com/feed/ksg84at7t3pzxd5tzc/0.ics",
+        "page": "https://teamup.com/ksg84at7t3pzxd5tzc"
+      }
     },
     {
       "id": "ecbru",

@@ -2,7 +2,8 @@ name: Check venue pages and publish
 
 on:
   schedule:
-    - cron: '17 5 * * *' # every morning, 06:17 or 07:17 in Brussels
+    - cron: '17 5 * * *'    # every morning, 06:17 or 07:17 in Brussels: watch pages + refresh calendars
+    - cron: '47 */2 * * *'  # every two hours: refresh the venues' own calendars only
   push:
     branches: [main]
   workflow_dispatch:
@@ -44,6 +45,7 @@ jobs:
         continue-on-error: true # Pages off: still check the pages and open the review PR
 
       - id: scrape
+        if: github.event_name != 'schedule' || github.event.schedule == '17 5 * * *'
         run: node scrape.js
         working-directory: scraper
         env:
@@ -54,6 +56,13 @@ jobs:
         run: bash scraper/open-review-pr.sh
         env:
           GH_TOKEN: ${{ github.token }}
+
+      - name: Keep the last page-watch status on calendar-only runs
+        if: steps.scrape.outcome == 'skipped' && steps.pages.outputs.base_url
+        run: curl -fsS "${{ steps.pages.outputs.base_url }}/data/status.json" -o site/data/status.json || true
+
+      - run: node live.js
+        working-directory: scraper
 
       - run: node build-ics.js
         working-directory: scraper
