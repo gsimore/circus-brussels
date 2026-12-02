@@ -17,15 +17,17 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    outputs:
+      pages: ${{ steps.pages.outcome }}
     permissions:
       contents: write       # push the robot's review branch
       pull-requests: write  # open or update the review pull request
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -39,12 +41,13 @@ jobs:
 
       - id: pages
         uses: actions/configure-pages@v5
+        continue-on-error: true # Pages off: still check the pages and open the review PR
 
       - id: scrape
         run: node scrape.js
         working-directory: scraper
         env:
-          PREVIOUS_STATUS_URL: ${{ steps.pages.outputs.base_url }}/data/status.json
+          PREVIOUS_STATUS_URL: ${{ steps.pages.outputs.base_url && format('{0}/data/status.json', steps.pages.outputs.base_url) || '' }}
 
       - name: Open or update the review pull request
         if: steps.scrape.outputs.changed == 'true' && github.ref == 'refs/heads/main'
@@ -61,7 +64,7 @@ jobs:
 
   deploy:
     needs: check
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.check.outputs.pages == 'success'
     runs-on: ubuntu-latest
     permissions:
       pages: write
