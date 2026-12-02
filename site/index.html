@@ -349,7 +349,7 @@ addEventListener("hashchange",()=>show(location.hash.slice(1)));
  * The one calendar: the next seven days, from the live calendars kept by the venues themselves
  * (refreshed by the robot every two hours) plus the listed weekly sessions of venues that keep none.
  */
-const KIND={"you can train":["can","Open to train"],"train quietly":["can","Train quietly"],"only cross first space":["off","Pass through only"],"no access":["off","No access"],"special events":["special","Special event"]};
+const KIND={"you can train":["can","Open training"],"train quietly":["can","Open training","Part of the space is in use for a class"],"only cross first space":["off","Pass through only"],"no access":["off","No access"],"special events":["special","Special event"]};
 const BXL={timeZone:"Europe/Brussels"};
 const dayKey=d=>d.toLocaleDateString("en-CA",BXL);
 const hm=d=>d.toLocaleTimeString("en-GB",{...BXL,hour:"2-digit",minute:"2-digit"});
@@ -371,13 +371,14 @@ function agenda(){
   for(const [id,cal] of Object.entries(LIVE?.venues||{})){
     const v=VENUES.find(x=>x.id===id); if(!v) continue;
     for(const e of cal.events){
-      const [cls,kindLabel]=KIND[(e.category||"").toLowerCase()]||["can",e.category||"Session"];
+      const [cls,kindLabel,kindNote]=KIND[(e.category||"").toLowerCase()]||["can",e.category||"Session"];
+      const where=[e.location,kindNote].filter(Boolean).join(" · ");
       const label=cls==="special"?e.title:kindLabel;
       if(e.allDay){
-        for(let d=new Date(e.start+"T12:00:00Z");dayKey(d)<e.end;d=new Date(d.getTime()+864e5)){const day=days.get(dayKey(d));if(day)day.items.push({t:"All day",sort:"00:00",cls,label,v,where:e.location,title:e.title});}
+        for(let d=new Date(e.start+"T12:00:00Z");dayKey(d)<e.end;d=new Date(d.getTime()+864e5)){const day=days.get(dayKey(d));if(day)day.items.push({t:"All day",sort:"00:00",cls,label,v,where,title:e.title});}
       }else{
         const s=new Date(e.start),en=new Date(e.end),day=days.get(dayKey(s));
-        if(day&&en>now) day.items.push({t:`${hm(s)}–${hm(en)}`,sort:hm(s),cls,label,v,where:e.location,title:e.title});
+        if(day&&en>now) day.items.push({t:`${hm(s)}–${hm(en)}`,sort:hm(s),cls,label,v,where,title:e.title});
       }
     }
   }
