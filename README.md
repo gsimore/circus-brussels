@@ -1,6 +1,6 @@
-# Where to Fly in Brussels
+# Allez hop!
 
-A directory of where circus artists can train in Brussels: open trainings, practice slots and
+Allez hop! is a directory of where circus artists can train in Brussels: open trainings, practice slots and
 spaces with rigging. Recreational classes are out of scope; a class is listed only when it
 serves working artists (a pro workshop, say), so check that before adding one. The site has a
 map, the next two weeks from venues' own calendars, a typical week, a subscribable calendar
