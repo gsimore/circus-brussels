@@ -39,7 +39,7 @@ Each venue in `site/data/venues.json` has:
 |---|---|
 | `id`, `name`, `short` | Identifier, full name, and the short name used on the map and week grid |
 | `address`, `lat`, `lon` | Street address and its position (OpenStreetMap's Nominatim gives both) |
-| `disciplines` | Any of `trapeze` (flying), `static`, `silks`, `hoop`, `rope`, `straps`, `chinesepole`, `acro`, `handstand`, `juggling`, `balance`, `pole`; any of the first six marks the space as aerial. Chinese pole is its own category: a space with it and no aerial rigging shows in purple |
+| `disciplines` | Any of `trapeze` (flying), `static`, `silks`, `hoop`, `rope`, `straps`, `byo`, `chinesepole`, `acro`, `handstand`, `juggling`, `balance`, `pole`; any of the first seven marks the space as aerial. `byo` means fixed rigging points where artists hang their own apparatus; use it instead of listing apparatus the venue doesn't provide. Chinese pole is its own category: a space with it and no aerial rigging shows in purple |
 | `audience`, `who` | `pro` (professional artists only), `experienced` (autonomous practitioners) or `open` (all levels), and a sentence on who may come |
 | `formats` | Any of `open`, `dropin`, `subscription`, `course`, `workshop` |
 | `access`, `rigging`, `langs`, `price`, `contact`, `notes` | Free text shown on the card |

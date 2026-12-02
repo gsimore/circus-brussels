@@ -108,23 +108,19 @@
       "lat": 50.83024,
       "lon": 4.33756,
       "audience": "pro",
-      "who": "Artists' training. The Wednesday flying-trapeze session is for experienced flyers who can do at least 3 figures without safety lines.",
+      "who": "Professional artists only, registered for the full year. The Wednesday flying-trapeze session is for experienced flyers who can do at least 3 figures without safety lines.",
       "disciplines": [
         "trapeze",
-        "static",
-        "silks",
-        "hoop",
-        "rope",
-        "straps",
+        "byo",
         "acro"
       ],
       "formats": [
-        "open"
+        "subscription"
       ],
-      "access": "Artist training in the gym, the préau (covered courtyard) and the Petit Hall, as published on their calendar. Autonomous flying-trapeze training on Wednesday evenings.",
-      "rigging": "Seven fixed aerial points where you rig your own apparatus, plus a flying trapeze with platforms at 6 m and a net.",
+      "access": "Yearly registration only, no drop-in. Artist training in the gym, the préau (covered courtyard) and the Petit Hall, as published on their calendar. Autonomous flying-trapeze training on Wednesday evenings.",
+      "rigging": "Seven fixed aerial points: bring your own apparatus (silks, hoop, static trapeze and so on) and rig it yourself. Plus a flying trapeze with platforms at 6 m and a net.",
       "langs": "French",
-      "price": "Flying-trapeze training €10 per session plus €20 yearly insurance",
+      "price": "Yearly registration (ask them for the fee). Wednesday flying-trapeze training €10 per session plus €20 yearly insurance",
       "contact": "asbltrapeze@gmail.com",
       "notes": "The calendar shows when each space is open, when to train quietly, and when there is no access (school events, the Christmas market).",
       "liveCalendar": {

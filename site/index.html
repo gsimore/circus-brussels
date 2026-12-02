@@ -183,9 +183,9 @@ section.about h3{font:800 1.2rem var(--display);text-transform:uppercase;letter-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-const DISC={trapeze:"Flying trapeze",static:"Static trapeze",silks:"Silks",hoop:"Hoop",rope:"Rope",straps:"Straps",chinesepole:"Chinese pole",acro:"Acro",handstand:"Handstands",juggling:"Juggling",balance:"Balance / Cyr wheel",pole:"Pole dance"};
+const DISC={trapeze:"Flying trapeze",static:"Static trapeze",silks:"Silks",hoop:"Hoop",rope:"Rope",straps:"Straps",byo:"Your own aerial apparatus (bring it)",chinesepole:"Chinese pole",acro:"Acro",handstand:"Handstands",juggling:"Juggling",balance:"Balance / Cyr wheel",pole:"Pole dance"};
 const AUD={pro:"Professional artists",experienced:"Experienced, autonomous",open:"Open to all levels"};
-const AERIAL=new Set(["trapeze","static","silks","hoop","rope","straps"]);
+const AERIAL=new Set(["trapeze","static","silks","hoop","rope","straps","byo"]);
 let VENUES=[], WORKSHOPS=[], STATUS=null, LIVE=null, map, markers={};
 const state={aerial:false,disc:new Set(),aud:new Set(),sel:null};
 try{const s=JSON.parse(localStorage.getItem("cbx-filters2")||"null");if(s){state.aerial=!!s.aerial;state.disc=new Set(s.disc||[]);state.aud=new Set(s.aud||[]);}}catch(e){}
