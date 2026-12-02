@@ -7,6 +7,7 @@
       "short": "UP",
       "url": "https://upupup.be/trainings/entrainements-pros/",
       "address": "Rue Osseghem 50, 1080 Molenbeek",
+      "place": "UP, Rue Osseghem 50, Molenbeek",
       "lat": 50.85516,
       "lon": 4.32172,
       "audience": "pro",
@@ -105,8 +106,9 @@
       "short": "Trapèze ASBL",
       "url": "https://teamup.com/ksg84at7t3pzxd5tzc",
       "address": "Gym and préau of the school on Place de Bethléem, 1060 Saint-Gilles. Also the Petit Hall, Rue de Russie 41.",
-      "lat": 50.83040,
-      "lon": 4.33820,
+      "place": "Gym and préau, school on Place de Bethléem, Saint-Gilles",
+      "lat": 50.8304,
+      "lon": 4.3382,
       "audience": "pro",
       "who": "Professional artists only, registered for the full year. The Wednesday flying-trapeze session is for experienced flyers who can do at least 3 figures without safety lines.",
       "disciplines": [
@@ -129,6 +131,28 @@
         "page": "https://teamup.com/ksg84at7t3pzxd5tzc",
         "ignoreCategories": [
           "Only Cross First Space"
+        ],
+        "places": [
+          {
+            "match": "gym + preau",
+            "where": "Gym and préau, school on Place de Bethléem, Saint-Gilles"
+          },
+          {
+            "match": "russie",
+            "where": "Petit Hall, Rue de Russie 41, Saint-Gilles"
+          },
+          {
+            "match": "gym",
+            "where": "Gym, school on Place de Bethléem, Saint-Gilles"
+          },
+          {
+            "match": "preau",
+            "where": "Préau (covered courtyard), school on Place de Bethléem, Saint-Gilles"
+          },
+          {
+            "match": "courtyard",
+            "where": "Préau (covered courtyard), school on Place de Bethléem, Saint-Gilles"
+          }
         ]
       },
       "season": {
@@ -205,6 +229,7 @@
       "short": "ECBRU",
       "url": "https://www.ecbru.be/entrainements-libres/",
       "address": "Tour & Taxis, Rue Picard 3, 1080 Molenbeek",
+      "place": "ECBRU, Tour & Taxis, Rue Picard 3, Molenbeek",
       "lat": 50.86384,
       "lon": 4.34695,
       "audience": "open",
@@ -261,6 +286,7 @@
       "short": "Atelier du Trapèze",
       "url": "https://atelier-trapeze.be/cours/",
       "address": "École n°10, Grande Rue au Bois 57, 1030 Schaerbeek",
+      "place": "École n°10, Grande Rue au Bois 57, Schaerbeek",
       "lat": 50.8561,
       "lon": 4.38567,
       "audience": "experienced",
@@ -290,6 +316,7 @@
       "short": "Zonder Handen",
       "url": "https://circuszonderhanden.be/onze-lessen/trainen-in-groep/",
       "address": "Vierwindenschool, Steenweg op Merchtem 9, 1080 Molenbeek",
+      "place": "Vierwindenschool, Steenweg op Merchtem 9, Molenbeek",
       "lat": 50.8558,
       "lon": 4.33606,
       "audience": "open",
@@ -318,9 +345,10 @@
           "day": 2,
           "start": "19:30",
           "end": "21:30",
-          "label": "SOL floor training 16+ (Métal, Saint-Gilles)",
+          "label": "SOL floor training 16+",
           "disc": "acro",
-          "kind": "open"
+          "kind": "open",
+          "where": "Métal gym hall, Rue du Métal 40, Saint-Gilles"
         },
         {
           "day": 4,

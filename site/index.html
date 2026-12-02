@@ -94,7 +94,10 @@ section.live{margin-top:36px}
 .aitem .vn{font-weight:700}
 .aitem .k.can{color:var(--open)} .aitem .k.special{color:var(--accent);font-weight:700}
 .aitem.off{background:none;border-left-style:dashed;color:var(--muted)}
-.aitem .w{color:var(--muted);font-size:12px}
+.aitem .w{font-size:12px;font-weight:700;color:var(--ink);display:flex;gap:5px;align-items:baseline}
+.aitem .w::before{content:"";flex:none;width:7px;height:7px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c);position:relative;top:-1px}
+.aitem .n{font-size:12px;color:var(--muted);font-style:italic}
+.aitem.off .w{color:var(--muted)}
 .weekhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 16px}
 .ics{font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ics code{font:12px var(--mono);background:var(--surface);border:1px solid var(--line);padding:2px 6px;border-radius:3px;overflow-wrap:anywhere}
@@ -353,6 +356,13 @@ const KIND={"you can train":["can","Open training"],"train quietly":["can","Open
 const BXL={timeZone:"Europe/Brussels"};
 const dayKey=d=>d.toLocaleDateString("en-CA",BXL);
 const hm=d=>d.toLocaleTimeString("en-GB",{...BXL,hour:"2-digit",minute:"2-digit"});
+const fold=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+/* A live event's room, spelled out from the venue's `liveCalendar.places`; the title is the fallback when the event has no location. */
+function placeOf(v,e){
+  const places=v.liveCalendar?.places||[], loc=fold(e.location), title=fold(e.title);
+  const p=places.find(p=>loc&&loc.includes(p.match))||places.find(p=>title.includes(p.match));
+  return p?p.where:(e.location||v.place||"");
+}
 function agenda(){
   const days=new Map(); const now=new Date();
   for(let i=0;i<7;i++){const d=new Date(now.getTime()+i*864e5);days.set(dayKey(d),{date:d,items:[]});}
@@ -365,26 +375,26 @@ function agenda(){
       if(liveIds.has(v.id)) continue;
       if(v.season&&((v.season.from&&k<v.season.from)||(v.season.until&&k>v.season.until))) continue;
       for(const x of (v.sessions||[]).filter(x=>x.day===dow&&!(k===today&&x.end<=nowHm)))
-        day.items.push({t:`${x.start}–${x.end}`,sort:x.start,cls:"can",label:x.label,v,where:"",title:x.label});
+        day.items.push({t:`${x.start}–${x.end}`,sort:x.start,cls:"can",label:x.label,v,where:x.where||v.place||"",title:x.label});
     }
   }
   for(const [id,cal] of Object.entries(LIVE?.venues||{})){
     const v=VENUES.find(x=>x.id===id); if(!v) continue;
     for(const e of cal.events){
       const [cls,kindLabel,kindNote]=KIND[(e.category||"").toLowerCase()]||["can",e.category||"Session"];
-      const where=[e.location,kindNote].filter(Boolean).join(" · ");
+      const where=placeOf(v,e), note=kindNote||"";
       const label=cls==="special"?e.title:kindLabel;
       if(e.allDay){
-        for(let d=new Date(e.start+"T12:00:00Z");dayKey(d)<e.end;d=new Date(d.getTime()+864e5)){const day=days.get(dayKey(d));if(day)day.items.push({t:"All day",sort:"00:00",cls,label,v,where,title:e.title});}
+        for(let d=new Date(e.start+"T12:00:00Z");dayKey(d)<e.end;d=new Date(d.getTime()+864e5)){const day=days.get(dayKey(d));if(day)day.items.push({t:"All day",sort:"00:00",cls,label,v,where,note,title:e.title});}
       }else{
         const s=new Date(e.start),en=new Date(e.end),day=days.get(dayKey(s));
-        if(day&&en>now) day.items.push({t:`${hm(s)}–${hm(en)}`,sort:hm(s),cls,label,v,where,title:e.title});
+        if(day&&en>now) day.items.push({t:`${hm(s)}–${hm(en)}`,sort:hm(s),cls,label,v,where,note,title:e.title});
       }
     }
   }
   const el=document.getElementById("agenda");
   el.innerHTML=[...days.entries()].map(([k,d])=>`<div class="aday${k===today?" today":""}"><h3>${k===today?"Today":d.date.toLocaleDateString("en-GB",{...BXL,weekday:"short",day:"numeric",month:"short"})}</h3>${
-    d.items.sort((a,b)=>a.sort.localeCompare(b.sort)).map(i=>`<div class="aitem${i.cls==="off"?" off":""}${matches(i.v)?"":" dim"}" style="--c:var(--${category(i.v)})" data-id="${i.v.id}" tabindex="0" role="button" title="${esc(i.title)}"><span class="t">${i.t}</span><span><span class="vn">${esc(i.v.short)}</span> · <span class="k ${i.cls}">${esc(i.label)}</span></span>${i.where?`<span class="w">${esc(i.where)}</span>`:""}</div>`).join("")||'<div class="none">Nothing listed</div>'}</div>`).join("");
+    d.items.sort((a,b)=>a.sort.localeCompare(b.sort)).map(i=>`<div class="aitem${i.cls==="off"?" off":""}${matches(i.v)?"":" dim"}" style="--c:var(--${category(i.v)})" data-id="${i.v.id}" tabindex="0" role="button" title="${esc(i.title)}"><span class="t">${i.t}</span><span><span class="vn">${esc(i.v.short)}</span> · <span class="k ${i.cls}">${esc(i.label)}</span></span>${i.where?`<span class="w">${esc(i.where)}</span>`:""}${i.note?`<span class="n">${esc(i.note)}</span>`:""}</div>`).join("")||'<div class="none">Nothing listed</div>'}</div>`).join("");
   el.querySelectorAll(".aitem").forEach(n=>{n.onclick=()=>select(n.dataset.id,"go");n.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(n.dataset.id,"go");}};});
   const none=VENUES.filter(v=>!(v.sessions||[]).length&&!liveIds.has(v.id)).map(v=>v.short);
   const cals=Object.entries(LIVE?.venues||{}).map(([id,c])=>`<a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(c.name)}</a>${c.ok?"":" (unreachable at last refresh)"}`).join(", ");

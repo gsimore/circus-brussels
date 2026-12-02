@@ -35,7 +35,7 @@ for (const v of venues) {
       `DTEND;TZID=Europe/Brussels:${first}T${s.end.replace(':', '')}00`,
       rrule,
       `SUMMARY:${text(`${v.short}: ${s.label}`)}`,
-      `LOCATION:${text(v.address)}`,
+      `LOCATION:${text(s.where || v.place || v.address)}`,
       `DESCRIPTION:${text([v.access, v.price, v.url, 'Check the venue before you go: school holidays and closures are not in this calendar.'].filter(Boolean).join('\n\n'))}`,
       ...(v.url ? [`URL:${v.url}`] : []),
       'END:VEVENT',
