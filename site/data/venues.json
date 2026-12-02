@@ -1,0 +1,509 @@
+{
+  "checked": "2026-12-02",
+  "venues": [
+    {
+      "id": "trapeze-asbl",
+      "name": "Trapèze ASBL",
+      "short": "Trapèze ASBL",
+      "url": "https://www.trapeze-asbl.be/ateliers-hebdomadaires/",
+      "address": "École Les 4 Saisons gym, Rue Théodore Verhaegen 139, 1060 Saint-Gilles",
+      "lat": 50.83024,
+      "lon": 4.33756,
+      "disciplines": [
+        "trapeze"
+      ],
+      "formats": [
+        "subscription",
+        "open"
+      ],
+      "access": "Yearly registration with a waiting list. Separate pay-per-session training for experienced flyers.",
+      "rigging": "Flying trapeze: platforms at 6 m, net, max 8 people per session. Petit-volant from a 3 m platform.",
+      "langs": "French",
+      "price": "Yearly, income-based: €0 / €70 / €150 / €200, plus €20 insurance. Autonomous training €10 per session plus €20 yearly insurance.",
+      "contact": "asbltrapeze@gmail.com",
+      "notes": "Season restarted 21 Sept 2026. The Wednesday training is semi-pro: you must do at least 3 figures without safety lines.",
+      "season": {
+        "from": "2026-09-21",
+        "until": "2027-06-30"
+      },
+      "checked": "2026-12-02",
+      "sourceUrl": "https://www.trapeze-asbl.be/agenda/",
+      "status": "ok",
+      "sessions": [
+        {
+          "day": 1,
+          "start": "19:15",
+          "end": "21:15",
+          "label": "Flying trapeze, 25+, all levels (waiting list)",
+          "disc": "trapeze",
+          "kind": "class"
+        },
+        {
+          "day": 2,
+          "start": "19:00",
+          "end": "21:00",
+          "label": "Autonomous flying training, experienced",
+          "disc": "trapeze",
+          "kind": "open"
+        }
+      ],
+      "ignoredSlots": [
+        {
+          "day": 0,
+          "start": "17:30",
+          "end": "19:00",
+          "why": "petit-volant, 10–15"
+        },
+        {
+          "day": 3,
+          "start": "17:30",
+          "end": "19:00",
+          "why": "petit-volant, 10–15"
+        },
+        {
+          "day": 1,
+          "start": "17:30",
+          "end": "19:15",
+          "why": "grand-volant jeune, 12+"
+        },
+        {
+          "day": 2,
+          "start": "15:00",
+          "end": "17:00",
+          "why": "grand-volant jeune, 12+"
+        },
+        {
+          "day": 2,
+          "start": "17:00",
+          "end": "19:00",
+          "why": "grand-volant jeune, 12+"
+        },
+        {
+          "day": 0,
+          "start": "19:00",
+          "end": "20:00",
+          "why": "maintenance gym, not circus"
+        },
+        {
+          "day": 0,
+          "start": "20:00",
+          "end": "21:00",
+          "why": "maintenance gym, not circus"
+        }
+      ]
+    },
+    {
+      "id": "ecbru",
+      "name": "École de Cirque de Bruxelles",
+      "short": "ECBRU",
+      "url": "https://www.ecbru.be/cours-a-lannee/",
+      "address": "Tour & Taxis, Rue Picard 3, 1080 Molenbeek (also a Saint-Gilles site, Rue de Belgrade 120)",
+      "lat": 50.86384,
+      "lon": 4.34695,
+      "disciplines": [
+        "static",
+        "silks",
+        "chinesepole",
+        "acro",
+        "juggling",
+        "balance"
+      ],
+      "formats": [
+        "subscription",
+        "open",
+        "workshop"
+      ],
+      "access": "Year courses (Sept 2026 – June 2027), no trial classes. Open training for 15+ on Mon, Wed and Fri. Evening silks workshops.",
+      "rigging": "Room 'Air' de Rien': static trapeze, silks, Chinese pole, balance ball and barrel. Fridays also 'Air' Libre' with low static trapeze and silks, trampolines and wire.",
+      "langs": "French",
+      "price": "Year courses €368 (trapeze, silks) or €294.40 (Chinese pole). Open training €7 per session, €55 for 10, €250 per year. Silks workshop €169 for 5 evenings.",
+      "contact": "info@ecbru.be · +32 2 640 15 71",
+      "notes": "Most adult year courses show 'registration closed'. New places: beginners' trapeze on Tuesday from 3 Nov, adult Chinese pole Mon and Tue. Open training on Mon and Wed has no published hours: check in at the 2nd-floor office. Silks workshops 22–26 Feb 2027 (beginners) and 26–30 Apr 2027 (3+ years), 18:00–21:00.",
+      "season": {
+        "from": "2026-09-07",
+        "until": "2027-06-05"
+      },
+      "checked": "2026-12-02",
+      "sourceUrl": "https://www.ecbru.be/entrainements-libres/",
+      "status": "ok",
+      "sessions": [
+        {
+          "day": 0,
+          "start": "17:15",
+          "end": "18:45",
+          "label": "Chinese pole, adults (born 2008 or earlier)",
+          "disc": "chinesepole",
+          "kind": "class"
+        },
+        {
+          "day": 0,
+          "start": "19:00",
+          "end": "20:30",
+          "label": "Chinese pole, adults (born 2008 or earlier)",
+          "disc": "chinesepole",
+          "kind": "class"
+        },
+        {
+          "day": 1,
+          "start": "17:45",
+          "end": "19:15",
+          "label": "Trapeze, beginners 0–3 years (from 3 Nov)",
+          "disc": "static",
+          "kind": "class"
+        },
+        {
+          "day": 1,
+          "start": "19:30",
+          "end": "21:00",
+          "label": "Silks, born 2011 or earlier",
+          "disc": "silks",
+          "kind": "class"
+        },
+        {
+          "day": 1,
+          "start": "20:00",
+          "end": "21:30",
+          "label": "Chinese pole, adults (born 2008 or earlier)",
+          "disc": "chinesepole",
+          "kind": "class"
+        },
+        {
+          "day": 3,
+          "start": "19:00",
+          "end": "20:30",
+          "label": "Trapeze, born 2011 or earlier",
+          "disc": "static",
+          "kind": "class"
+        },
+        {
+          "day": 3,
+          "start": "19:00",
+          "end": "20:30",
+          "label": "Silks, born 2011 or earlier",
+          "disc": "silks",
+          "kind": "class"
+        },
+        {
+          "day": 4,
+          "start": "17:00",
+          "end": "21:00",
+          "label": "Open training 15+ (aerial rigs available)",
+          "disc": "silks",
+          "kind": "open"
+        }
+      ]
+    },
+    {
+      "id": "zonder-handen",
+      "name": "Circus Zonder Handen",
+      "short": "Zonder Handen",
+      "url": "https://circuszonderhanden.be/onze-lessen/trainen-in-groep/",
+      "address": "Vierwindenschool, Steenweg op Merchtem 9, 1080 Molenbeek",
+      "lat": 50.8558,
+      "lon": 4.33606,
+      "disciplines": [
+        "acro",
+        "silks",
+        "static",
+        "chinesepole",
+        "juggling",
+        "balance"
+      ],
+      "formats": [
+        "course",
+        "dropin",
+        "open"
+      ],
+      "access": "Weekly adult class (18+, no experience needed) plus 4 drop-in trainings a week with no registration.",
+      "rigging": "Silks, trapeze and Chinese pole are part of the adult acrobatics class. The drop-in trainings focus on acro, tricking, parkour, balance and juggling.",
+      "langs": "Dutch, multilingual in practice",
+      "price": "Drop-in €3 for non-members, free for members. Adult class price on their tariffs page.",
+      "contact": "0471 45 47 94",
+      "notes": "The adult class time isn't on the website; ask them. Drop-ins may pause in Dutch-language school holidays, and weekly updates go out on Instagram. Women's training (Wed) is for women and girls 14+. SOL training (Wed) is at Métal, Metaalstraat 40, Saint-Gilles. Open Parkourhal (Tue) is at Ossegemstraat 53.",
+      "checked": "2026-12-02",
+      "sourceUrl": "https://circuszonderhanden.be/onze-lessen/trainen-in-groep/",
+      "status": "ok",
+      "sessions": [
+        {
+          "day": 1,
+          "start": "19:00",
+          "end": "21:00",
+          "label": "Open Parkourhal 12+ (Ossegem)",
+          "disc": "acro",
+          "kind": "open"
+        },
+        {
+          "day": 2,
+          "start": "19:30",
+          "end": "21:30",
+          "label": "Women's training 14+",
+          "disc": "acro",
+          "kind": "open"
+        },
+        {
+          "day": 2,
+          "start": "19:30",
+          "end": "21:30",
+          "label": "SOL floor training 16+ (Métal, Saint-Gilles)",
+          "disc": "acro",
+          "kind": "open"
+        },
+        {
+          "day": 4,
+          "start": "20:00",
+          "end": "22:00",
+          "label": "Open Training 14+",
+          "disc": "acro",
+          "kind": "open"
+        }
+      ]
+    },
+    {
+      "id": "initiation-cirque",
+      "name": "Initiation Cirque",
+      "short": "Initiation Cirque",
+      "url": "https://www.initiation-cirque.be/cours/tissu-aerien-debutant-bruxelles-ixelles",
+      "address": "Rue des Mérisiers 7, 1050 Ixelles",
+      "lat": 50.80594,
+      "lon": 4.39565,
+      "disciplines": [
+        "silks",
+        "acro",
+        "hoop"
+      ],
+      "formats": [
+        "course",
+        "workshop"
+      ],
+      "access": "Term modules: 14 sessions in autumn, 19 in spring, 1h30 each. Holiday workshops.",
+      "rigging": "Silks from beginner to advanced, plus 1-to-1 coaching.",
+      "langs": "French, English",
+      "price": "€308 autumn module, €418 spring module",
+      "contact": "info@initiation-cirque.be · 0497 12 67 82",
+      "notes": "The beginner silks slots below are their published options; you pick one. The page's season years look out of date, so confirm before paying. Acro and hoop come from directory listings.",
+      "season": {
+        "from": "2026-09-01",
+        "until": "2027-05-31"
+      },
+      "checked": "2026-12-02",
+      "sourceUrl": "https://www.initiation-cirque.be/cours/tissu-aerien-debutant-bruxelles-ixelles",
+      "status": "check",
+      "sessions": [
+        {
+          "day": 0,
+          "start": "17:15",
+          "end": "18:45",
+          "label": "Silks, beginners",
+          "disc": "silks",
+          "kind": "class"
+        },
+        {
+          "day": 0,
+          "start": "18:45",
+          "end": "20:15",
+          "label": "Silks, beginners",
+          "disc": "silks",
+          "kind": "class"
+        },
+        {
+          "day": 0,
+          "start": "20:15",
+          "end": "21:45",
+          "label": "Silks, beginners",
+          "disc": "silks",
+          "kind": "class"
+        },
+        {
+          "day": 1,
+          "start": "17:15",
+          "end": "18:45",
+          "label": "Silks, beginners",
+          "disc": "silks",
+          "kind": "class"
+        },
+        {
+          "day": 1,
+          "start": "18:45",
+          "end": "20:15",
+          "label": "Silks, beginners",
+          "disc": "silks",
+          "kind": "class"
+        },
+        {
+          "day": 1,
+          "start": "20:15",
+          "end": "21:45",
+          "label": "Silks, beginners",
+          "disc": "silks",
+          "kind": "class"
+        },
+        {
+          "day": 2,
+          "start": "18:30",
+          "end": "20:00",
+          "label": "Silks, beginners",
+          "disc": "silks",
+          "kind": "class"
+        }
+      ]
+    },
+    {
+      "id": "atelier-du-trapeze",
+      "name": "L'Atelier du Trapèze",
+      "short": "Atelier du Trapèze",
+      "url": "https://atelier-trapeze.be/tarifs-atelier-du-trapeze/",
+      "address": "École n°10, Grande Rue au Bois 57, 1030 Schaerbeek",
+      "lat": 50.8561,
+      "lon": 4.38567,
+      "disciplines": [
+        "trapeze",
+        "static",
+        "silks",
+        "rope",
+        "hoop",
+        "acro"
+      ],
+      "formats": [
+        "course",
+        "open",
+        "workshop"
+      ],
+      "access": "Teen and adult workshops by semester. Autonomous static-aerial training, booked by email or SMS. Private sessions.",
+      "rigging": "Flying and petit-volant trapeze, swinging and static trapeze, silks. Autonomous training on silks, static trapeze, rope or hoop.",
+      "langs": "French",
+      "price": "Flying trapeze, silks or acro €286 (autumn) / €374 (spring). Advanced silks €325 / €408. Autonomous training €10. Private session €25.",
+      "contact": "contact@atelier-trapeze.be · +32 478 39 79 89",
+      "notes": "Only the advanced silks slot has a published time; ask for the others. No sessions in Brussels school holidays.",
+      "season": {
+        "from": "2026-09-07",
+        "until": "2027-05-28"
+      },
+      "checked": "2026-12-02",
+      "sourceUrl": "https://atelier-trapeze.be/cours/",
+      "status": "ok",
+      "sessions": [
+        {
+          "day": 1,
+          "start": "19:00",
+          "end": "21:00",
+          "label": "Silks, advanced",
+          "disc": "silks",
+          "kind": "class"
+        }
+      ]
+    },
+    {
+      "id": "cirqu-conflex",
+      "name": "Cirqu'conflex",
+      "short": "Cirqu'conflex",
+      "url": "https://cirqu-conflex.be",
+      "address": "Rue Rossini 16, 1070 Anderlecht",
+      "lat": 50.83863,
+      "lon": 4.33085,
+      "disciplines": [
+        "silks",
+        "static",
+        "acro",
+        "juggling"
+      ],
+      "formats": [
+        "course",
+        "workshop",
+        "open"
+      ],
+      "access": "Social circus and youth centre: weekly workshops, holiday workshops, open juggling evening.",
+      "langs": "French",
+      "price": "Juggling evening €2 per week or €18 per year (old listing)",
+      "contact": "info@cirqu-conflex.be · 02 520 31 17",
+      "notes": "Their site doesn't publish an adult timetable. The Wednesday juggling evening comes from a listing not updated in over 18 months.",
+      "checked": "2026-12-02",
+      "sourceUrl": "https://www.jugglingedge.com/club.php?ClubID=1462",
+      "status": "check",
+      "sessions": [
+        {
+          "day": 2,
+          "start": "19:00",
+          "end": "21:45",
+          "label": "Juggling evening (unconfirmed)",
+          "disc": "juggling",
+          "kind": "open"
+        }
+      ]
+    },
+    {
+      "id": "up",
+      "name": "UP – Circus & Performing Arts",
+      "short": "UP",
+      "url": "https://upupup.be/formations/formations-adultes/",
+      "address": "Rue Osseghem 50, 1080 Molenbeek",
+      "lat": 50.85516,
+      "lon": 4.32172,
+      "disciplines": [
+        "acro",
+        "balance",
+        "juggling"
+      ],
+      "formats": [
+        "open"
+      ],
+      "access": "Professional training reopened on 30 Nov 2026, booked on MyUp. No adult amateur classes are scheduled at the moment.",
+      "rigging": "No aerial for now, low ceilings",
+      "langs": "French, some English",
+      "contact": "formations@upupup.be · 02 538 12 02",
+      "notes": "Before the closure there was a 550 m² Open Space for amateurs 16+ enrolled in a programme. Watch their news page for amateur classes restarting.",
+      "checked": "2026-12-02",
+      "sourceUrl": "https://upupup.be/formations/formations-adultes/",
+      "status": "check",
+      "sessions": []
+    },
+    {
+      "id": "pole-dance-belgium",
+      "name": "Pole Dance Belgium Ixelles",
+      "short": "Pole Dance BE",
+      "url": "https://www.eversports.fr/l/aerial-silk/bruxelles",
+      "address": "Rue du Viaduc 101, 1050 Ixelles",
+      "lat": 50.8339,
+      "lon": 4.37174,
+      "disciplines": [
+        "hoop",
+        "silks",
+        "pole"
+      ],
+      "formats": [
+        "dropin"
+      ],
+      "access": "Book single classes online, groups of 6–10.",
+      "rigging": "Aerial hoop levels 1–2. Silks listed on Eversports.",
+      "langs": "French, English",
+      "price": "From €9 per class",
+      "checked": "2026-12-02",
+      "sourceUrl": "https://www.quefaire.be/cours-de-cerceau-aerien-8365649.shtml",
+      "status": "check",
+      "sessions": []
+    },
+    {
+      "id": "brussels-art-pole",
+      "name": "Brussels Art Pole",
+      "short": "Art Pole",
+      "url": "https://www.eversports.at/l/aerial-akrobatik/bruxelles-1",
+      "address": "Boulevard Barthélemy 20, 1000 Bruxelles",
+      "lat": 50.8519,
+      "lon": 4.34062,
+      "disciplines": [
+        "silks",
+        "pole"
+      ],
+      "formats": [
+        "dropin"
+      ],
+      "access": "Book classes online.",
+      "price": "Silks course from €125",
+      "contact": "brusselsartpole@gmail.com",
+      "notes": "Silks appear on Eversports but aren't confirmed on the studio's own site.",
+      "checked": "2026-12-02",
+      "sourceUrl": "https://www.eversports.at/l/aerial-akrobatik/bruxelles-1",
+      "status": "check",
+      "sessions": []
+    }
+  ]
+}

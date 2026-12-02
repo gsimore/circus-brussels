@@ -1,0 +1,74 @@
+name: Check venue pages and publish
+
+on:
+  schedule:
+    - cron: '17 5 * * *' # every morning, 06:17 or 07:17 in Brussels
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: robot-and-pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # push the robot's review branch
+      pull-requests: write  # open or update the review pull request
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scraper/package-lock.json
+
+      - run: npm ci
+        working-directory: scraper
+
+      - run: npm test
+        working-directory: scraper
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - id: scrape
+        run: node scrape.js
+        working-directory: scraper
+        env:
+          PREVIOUS_STATUS_URL: ${{ steps.pages.outputs.base_url }}/data/status.json
+
+      - name: Open or update the review pull request
+        if: steps.scrape.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+        run: bash scraper/open-review-pr.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - run: node build-ics.js
+        working-directory: scraper
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
