@@ -370,7 +370,7 @@
     },
     {
       "id": "argonne-35",
-      "name": "Argonne 35",
+      "name": "Argonne 35 studio",
       "short": "Argonne 35",
       "url": "https://www.instagram.com/argonne35/",
       "address": "Rue de l'Argonne 35, 1060 Saint-Gilles",
@@ -387,12 +387,12 @@
         "workshop"
       ],
       "access": "No fixed hours. Artists arrange open trainings among themselves through WhatsApp or Instagram, and the space also hosts workshops. Ask on their Instagram.",
-      "rigging": "6 m ceilings, high enough for aerial. An underground space with no frills.",
+      "rigging": "A studio with 6 m ceilings, high enough for aerial. Underground and no frills.",
       "contact": "Instagram @argonne35",
-      "notes": "Workshops and trainings are announced on Instagram only.",
+      "notes": "Workshops and trainings are announced on their Instagram.",
       "checked": "2026-12-02",
       "sourceUrl": "https://www.instagram.com/argonne35/",
-      "status": "check",
+      "status": "ok",
       "sessions": []
     }
   ],
