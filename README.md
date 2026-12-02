@@ -3,7 +3,7 @@
 Allez hop! is a directory of where circus artists can train in Brussels: open trainings, practice slots and
 spaces with rigging. Recreational classes are out of scope; a class is listed only when it
 serves working artists (a pro workshop, say), so check that before adding one. The site has a
-map, the next two weeks from venues' own calendars, a typical week, a subscribable calendar
+map, a calendar of the coming week (venues' own calendars plus listed weekly sessions), a subscribable calendar
 and a card per space. It is a static site on
 GitHub Pages, kept current by a robot that reads each school's timetable pages every morning.
 
@@ -44,7 +44,7 @@ Each venue in `site/data/venues.json` has:
 | `formats` | Any of `open`, `dropin`, `subscription`, `course`, `workshop` |
 | `access`, `rigging`, `langs`, `price`, `contact`, `notes` | Free text shown on the card |
 | `season` | `from` / `until` dates; the calendar repeats sessions only within them |
-| `liveCalendar` | A calendar the venue keeps itself: `name`, `feed` (iCalendar URL), `page`, and `ignoreCategories` to hide (Trapèze ASBL's "Only Cross First Space"). Its next four weeks appear under "Next two weeks", refreshed every two hours |
+| `liveCalendar` | A calendar the venue keeps itself: `name`, `feed` (iCalendar URL), `page`, and `ignoreCategories` to hide (Trapèze ASBL's "Only Cross First Space"). Its events appear in "This week", refreshed every two hours, in place of the venue's listed `sessions` |
 | `sessions` | Weekly slots: `day` (0 = Monday), `start`, `end`, `label`, `disc`, `kind` (`class` or `open`) |
 | `ignoredSlots` | Slots on the venue's pages deliberately left off, such as recreational classes, so the robot stops reporting them |
 | `status` | `ok`, or `check` to show an "Unconfirmed" badge |

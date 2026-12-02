@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
-/* Layout: a big top over the directory. Bunting and valance on top, map + cards side by side, week below. */
+/* Layout: a big top over the directory. Bunting and valance on top, then this week's calendar, then map + cards side by side. */
 :root{
   --bg:#fff8ea; --surface:#ffffff; --ink:#241a2f; --muted:#6a5e72; --line:#ecdcbf;
   --accent:#df2f2a; --aerial:#df2f2a; --ground:#1d7688; --pole:#7a50b0; --open:#8a6700;
@@ -79,39 +79,30 @@ dl.facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
 a{color:var(--accent)}
 .empty{color:var(--muted);padding:20px;border:2px dashed var(--line);border-radius:14px}
-section.week,section.live{margin-top:36px}
-.agenda{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-.aday{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
-.aday h3{font:600 1.05rem var(--display);margin:0 0 6px}
+section.live{margin-top:36px}
+#live{margin:4px 0 32px}
+.agenda{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+@media (min-width:1100px){.agenda{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.aday{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.aday h3{font:600 1.05rem var(--display);margin:0}
+.aday .none{font-size:13px;color:var(--muted)}
 .aday.today{border-color:var(--accent)} .aday.today h3{color:var(--accent)}
-.aitem{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 8px;font-size:13px;padding:3px 0;border-top:1px dashed var(--line)}
-.aitem:first-of-type{border-top:0}
-.aitem .t{font:600 12px/1.6 var(--mono);font-variant-numeric:tabular-nums}
-.aitem .k{font-weight:700}
-.aitem .k.can{color:var(--open)} .aitem .k.special{color:var(--accent)}
-.aitem.off{color:var(--muted)} .aitem.off .k{font-weight:400}
-.aitem .w{color:var(--muted)}
+.aitem{display:grid;gap:1px;font-size:13px;line-height:1.35;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,var(--surface));padding:5px 8px;border-radius:0 10px 10px 0;cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.aitem .t{font:600 12px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.aitem .vn{font-weight:700}
+.aitem .k.can{color:var(--open)} .aitem .k.special{color:var(--accent);font-weight:700}
+.aitem.off{background:none;border-left-style:dashed;color:var(--muted)}
+.aitem .w{color:var(--muted);font-size:12px}
 .weekhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 16px}
 .ics{font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ics code{font:12px var(--mono);background:var(--surface);border:1px solid var(--line);padding:2px 6px;border-radius:3px;overflow-wrap:anywhere}
 .ics button{font:inherit;font-size:13px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:2px 9px;cursor:pointer}
-.weekscroll{overflow-x:auto;border:2px solid var(--line);border-radius:14px;background:var(--surface)}
-.weekgrid{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));min-width:910px}
-.day{border-left:1px solid var(--line);min-height:120px}
-.day:first-child{border-left:0}
-.dayname{font:600 1.1rem var(--display);padding:8px 10px;border-bottom:1px solid var(--line)}
-.dayname.today{color:var(--accent)}
-.slots{display:flex;flex-direction:column;gap:6px;padding:8px}
-.slot{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--surface));padding:6px 8px;border-radius:0 10px 10px 0;font-size:13px;cursor:pointer}
-.slot .t{font:600 12px var(--mono);font-variant-numeric:tabular-nums}
-.slot .v{font-weight:700}
-.slot .what{color:var(--muted)}
-.slot.dim,.aitem.dim{opacity:.25}
+.aitem.dim{opacity:.25}
 .note{font-size:13px;color:var(--muted);margin:8px 2px 0}
 section.about{margin-top:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;border-top:4px dotted var(--accent);padding-top:16px}
 section.about p{margin:0 0 8px;max-width:65ch}
 section.about h3{font:600 1.2rem var(--display);margin:0 0 6px}
-@media (prefers-reduced-motion:no-preference){.vcard,.slot{transition:opacity .2s,border-color .2s}}
+@media (prefers-reduced-motion:no-preference){.vcard,.aitem{transition:opacity .2s,border-color .2s}}
 .bunting{height:26px;position:relative;margin-bottom:6px}
 .bunting::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--muted);opacity:.5}
 .bunting::after{content:"";position:absolute;inset:1px 0 0;background:linear-gradient(90deg,var(--flag-black) 0 33.34%,var(--yellow) 0 66.67%,var(--accent) 0);background-size:96px 100%;
@@ -158,6 +149,15 @@ h2::after{content:"";display:inline-block;width:.42em;height:.42em;margin-left:.
     <div class="fgroup" id="f-aud"><span class="flabel">Who it's for</span></div>
   </div>
 
+  <section class="live" id="live">
+    <div class="weekhead">
+      <h2>This week</h2>
+      <div class="ics"><span>Subscribe in your calendar app:</span><code id="icsurl">calendar.ics</code><button id="icscopy" type="button">Copy link</button></div>
+    </div>
+    <div class="agenda" id="agenda"></div>
+    <p class="note" id="livenote"></p>
+  </section>
+
   <div class="grid">
     <div class="mapbox">
       <div id="map" role="region" aria-label="Map of training spaces"></div>
@@ -173,29 +173,12 @@ h2::after{content:"";display:inline-block;width:.42em;height:.42em;margin-left:.
     </div>
   </div>
 
-  <section class="live" id="live" hidden>
-    <div class="weekhead">
-      <h2>Next two weeks</h2>
-      <p class="note" id="livenote"></p>
-    </div>
-    <div class="agenda" id="agenda"></div>
-  </section>
-
   <section class="live" id="workshops">
     <div class="weekhead">
       <h2>Workshops &amp; masterclasses</h2>
       <p class="note">For working artists. Recreational courses and holiday camps aren't listed.</p>
     </div>
     <div class="wlist" id="wlist"></div>
-  </section>
-
-  <section class="week">
-    <div class="weekhead">
-      <h2>Typical week</h2>
-      <div class="ics"><span>Subscribe in your calendar app:</span><code id="icsurl">calendar.ics</code><button id="icscopy" type="button">Copy link</button></div>
-    </div>
-    <div class="weekscroll"><div class="weekgrid" id="week"></div></div>
-    <p class="note" id="weeknote"></p>
   </section>
 
   <section class="about">
@@ -294,25 +277,11 @@ function card(v){
     <div class="links">${v.url?`<a href="${esc(v.url)}" target="_blank" rel="noopener">Website</a>`:""}<a href="${osm}" target="_blank" rel="noopener">Open in OpenStreetMap</a></div>
   </article>`;
 }
-function week(){
-  const today=(new Date().getDay()+6)%7, el=document.getElementById("week");
-  let h="";
-  for(let d=0;d<7;d++){
-    const slots=VENUES.flatMap(v=>(v.sessions||[]).filter(s=>s.day===d).map(s=>({...s,v}))).sort((a,b)=>a.start.localeCompare(b.start));
-    h+=`<div class="day"><div class="dayname${d===today?" today":""}">${DAYS[d]}</div><div class="slots">${slots.map(s=>{
-      const c=discColor(s.disc);
-      return `<div class="slot${matches(s.v)?"":" dim"}" style="--c:${c}" data-id="${s.v.id}" tabindex="0" role="button"><div class="t">${s.start}–${s.end}</div><div class="v">${esc(s.v.short)}</div><div class="what">${esc(s.label)}</div></div>`}).join("")}</div></div>`;
-  }
-  el.innerHTML=h;
-  el.querySelectorAll(".slot").forEach(s=>{s.onclick=()=>select(s.dataset.id,true);s.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(s.dataset.id,true);}};});
-  const none=VENUES.filter(v=>!(v.sessions||[]).length).map(v=>v.short);
-  document.getElementById("weeknote").innerHTML=`Red: aerial rigs. Purple: Chinese pole. Blue: floor, acro and object work.${none.length?` ${esc(none.join(", "))}: booking only, no fixed hours.`:""}`;
-}
 function render(){
   const shown=VENUES.filter(matches);
   document.getElementById("list").innerHTML=shown.length?shown.map(card).join(""):'<div class="empty">No space matches these filters. Clear one to see more.</div>';
   document.querySelectorAll(".vname").forEach(n=>n.onclick=()=>select(n.dataset.id,false));
-  styleMarkers(); week(); agenda(); workshops();
+  styleMarkers(); agenda(); workshops();
 }
 function select(id,scroll){
   state.sel=state.sel===id&&!scroll?null:id; render();
@@ -321,17 +290,16 @@ function select(id,scroll){
 }
 
 /*
- * The next two weeks: live calendars kept by the venues themselves (refreshed by the robot
- * every two hours), plus the listed weekly sessions of venues that keep no such calendar.
+ * The one calendar: the next seven days, from the live calendars kept by the venues themselves
+ * (refreshed by the robot every two hours) plus the listed weekly sessions of venues that keep none.
  */
 const KIND={"you can train":["can","Open to train"],"train quietly":["can","Train quietly"],"only cross first space":["off","Pass through only"],"no access":["off","No access"],"special events":["special","Special event"]};
 const BXL={timeZone:"Europe/Brussels"};
 const dayKey=d=>d.toLocaleDateString("en-CA",BXL);
 const hm=d=>d.toLocaleTimeString("en-GB",{...BXL,hour:"2-digit",minute:"2-digit"});
 function agenda(){
-  const sec=document.getElementById("live");
   const days=new Map(); const now=new Date();
-  for(let i=0;i<14;i++){const d=new Date(now.getTime()+i*864e5);days.set(dayKey(d),{date:d,items:[]});}
+  for(let i=0;i<7;i++){const d=new Date(now.getTime()+i*864e5);days.set(dayKey(d),{date:d,items:[]});}
   const liveIds=new Set(Object.keys(LIVE?.venues||{}));
   const nowHm=hm(now),today=dayKey(now);
   for(const [k,day] of days){
@@ -341,7 +309,7 @@ function agenda(){
       if(liveIds.has(v.id)) continue;
       if(v.season&&((v.season.from&&k<v.season.from)||(v.season.until&&k>v.season.until))) continue;
       for(const x of (v.sessions||[]).filter(x=>x.day===dow&&!(k===today&&x.end<=nowHm)))
-        day.items.push({t:`${x.start}–${x.end}`,sort:x.start,cls:"can",label:x.label,v,where:"Weekly, from the listing",title:x.label});
+        day.items.push({t:`${x.start}–${x.end}`,sort:x.start,cls:"can",label:x.label,v,where:"",title:x.label});
     }
   }
   for(const [id,cal] of Object.entries(LIVE?.venues||{})){
@@ -357,11 +325,13 @@ function agenda(){
       }
     }
   }
-  document.getElementById("agenda").innerHTML=[...days.entries()].filter(([,d])=>d.items.length).map(([k,d])=>`<div class="aday${k===today?" today":""}"><h3>${d.date.toLocaleDateString("en-GB",{...BXL,weekday:"short",day:"numeric",month:"short"})}</h3>${
-    d.items.sort((a,b)=>a.sort.localeCompare(b.sort)).map(i=>`<div class="aitem ${i.cls==="off"?"off":""}${matches(i.v)?"":" dim"}" title="${esc(i.title)}"><span class="t">${i.t}</span><span><span class="k ${i.cls}">${esc(i.label)}</span> · ${esc(i.v.short)}<br><span class="w">${esc(i.where||"")}</span></span></div>`).join("")}</div>`).join("")||'<div class="empty">No sessions in the next two weeks.</div>';
+  const el=document.getElementById("agenda");
+  el.innerHTML=[...days.entries()].map(([k,d])=>`<div class="aday${k===today?" today":""}"><h3>${k===today?"Today":d.date.toLocaleDateString("en-GB",{...BXL,weekday:"short",day:"numeric",month:"short"})}</h3>${
+    d.items.sort((a,b)=>a.sort.localeCompare(b.sort)).map(i=>`<div class="aitem${i.cls==="off"?" off":""}${matches(i.v)?"":" dim"}" style="--c:var(--${category(i.v)})" data-id="${i.v.id}" tabindex="0" role="button" title="${esc(i.title)}"><span class="t">${i.t}</span><span><span class="vn">${esc(i.v.short)}</span> · <span class="k ${i.cls}">${esc(i.label)}</span></span>${i.where?`<span class="w">${esc(i.where)}</span>`:""}</div>`).join("")||'<div class="none">Nothing listed</div>'}</div>`).join("");
+  el.querySelectorAll(".aitem").forEach(n=>{n.onclick=()=>select(n.dataset.id,true);n.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(n.dataset.id,true);}};});
+  const none=VENUES.filter(v=>!(v.sessions||[]).length&&!liveIds.has(v.id)).map(v=>v.short);
   const cals=Object.entries(LIVE?.venues||{}).map(([id,c])=>`<a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(c.name)}</a>${c.ok?"":" (unreachable at last refresh)"}`).join(", ");
-  document.getElementById("livenote").innerHTML=(cals?`From the venues' own calendars: ${cals}, updated ${new Date(LIVE.generatedAt).toLocaleString("en-GB",{...BXL,dateStyle:"medium",timeStyle:"short"})}. `:"")+"Other venues' weekly sessions come from their listings; holidays and closures may not show.";
-  sec.hidden=false;
+  document.getElementById("livenote").innerHTML=(cals?`From the venues' own calendars: ${cals}, updated ${new Date(LIVE.generatedAt).toLocaleString("en-GB",{...BXL,dateStyle:"medium",timeStyle:"short"})}. `:"")+"Other venues' weekly sessions come from their listings, so holidays and closures may not show."+(none.length?` ${esc(none.join(", "))}: booking only, no fixed hours.`:"")+" Click a session to find the space on the map.";
 }
 function workshops(){
   const today=new Date().toLocaleDateString("en-CA",BXL);
